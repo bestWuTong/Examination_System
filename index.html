@@ -1096,7 +1096,28 @@ pre.code code { font-family: inherit; white-space: pre; }
 .stat.bad b { color: var(--red); }
 
 .actions { display: grid; gap: 10px; margin-top: 22px; }
-.actions .btn-primary, .actions .btn-secondary { width: 100%; }
+.actions .btn-primary, .actions .btn-secondary, .actions .btn-clean { width: 100%; }
+
+.btn-clean {
+  flex: 1;
+  height: 54px;
+  border-radius: var(--r-md);
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 16.5px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--green-line);
+  transition: transform .3s var(--spring), background .2s, color .2s;
+}
+
+.btn-clean:active { transform: scale(.975); }
+
+.btn-clean:disabled {
+  background: var(--fill);
+  color: var(--label-3);
+  box-shadow: inset 0 0 0 .5px var(--sep);
+  pointer-events: none;
+}
 
 .breakdown { margin-top: 26px; padding: 6px 18px; }
 
@@ -1258,7 +1279,57 @@ pre.code code { font-family: inherit; white-space: pre; }
 .me-chev { margin-left: auto; display: grid; place-items: center; color: var(--label-3); }
 
 /* 错题集 */
-.review-start { width: 100%; margin: 4px 0 24px; }
+.review-start { width: 100%; margin: 4px 0 6px; }
+
+.wk-subject { margin-top: 22px; }
+
+.wk-subject-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 6px 10px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.wk-subject-title i {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wk-type + .wk-type { margin-top: 18px; }
+
+.wk-type-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 8px;
+}
+
+.wk-type-name { font-size: 14px; font-weight: 600; color: var(--label-2); }
+
+.wk-type-head i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wk-practice {
+  margin-left: auto;
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform .3s var(--spring), background .2s;
+}
+
+.wk-practice:active { transform: scale(.94); }
 
 .wk-row {
   display: flex;
@@ -1501,6 +1572,17 @@ pre.code code { font-family: inherit; white-space: pre; }
 .sheet-btn.primary { background: var(--accent); color: #fff; }
 .sheet-btn.danger { background: var(--red-soft); color: var(--red); }
 
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.confetti[hidden] { display: none; }
+
 .toast {
   position: fixed;
   left: 50%;
@@ -1674,12 +1756,243 @@ pre.code code { font-family: inherit; white-space: pre; }
   </div>
 </div>
 
+<canvas class="confetti" id="confetti" aria-hidden="true" hidden></canvas>
+
 <div class="toast" id="toast"></div>
 
 <script>
   window.ExamLibrary = { items: [], add: function (subject) { this.items.push(subject); } };
 </script>
 <script src="banks/all.js"></script>
+<script>
+/* ==========================================================================
+   彩带引擎 —— 复刻 canvas-confetti 的「Basic Cannon」
+   --------------------------------------------------------------------------
+   官网该效果就是一个居中礼炮、垂直向上、扩散 70°：
+
+       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
+
+   其余全部取默认值。粒子形态与物理**照抄原版源码**：
+   不是"旋转的实心方块"，而是会被裁成细纸条、边飞边翻面的四边形
+   （正方形占一半，另一半是椭圆）。
+
+     wobbleX = x + 10*cos(wobble)      ← 纸条的另一端
+     wobbleY = y + 10*sin(wobble)
+     x1 = x + random*tiltCos           ← random ∈ [2,3)，决定纸条厚度
+     y1 = y + random*tiltSin
+     四边形：(x,y) → (wobbleX, y1) → (x2, y2) → (x1, wobbleY)
+     圆形：  椭圆中心 (x,y)，半径 |x2-x1|*0.6 / |y2-y1|*0.6，旋转 π/10*wobble
+
+   tiltAngle 每帧 +0.1，tiltSin/Cos 缓慢变化 —— 纸条就在"完全展开"和
+   "被压成一条线"之间反复翻转，这是原版纸屑感的来源。
+
+   物理（单位「每帧」，60fps，与原版一致）：
+     velocity = startVelocity*0.5 + rand*startVelocity    // 45 → [22.5, 67.5)
+     angle2D  = -angle + (0.5*spread - rand*spread)       // 角度取负，y 轴向下
+     x += cos(angle2D) * velocity
+     y += sin(angle2D) * velocity + gravity(=3)
+     velocity *= decay(0.9)
+     alpha = 1 - tick/totalTicks                          // 全程线性淡出
+                                                            // 寿命取原版 200 帧的 2/3
+
+   性能取舍：
+   1. 粒子数固定 100（原版该效果就是 100），不随面积放大
+   2. 设备像素比上限 2 —— 3x 屏按 2x 绘制，视觉几乎无差别
+   3. 单条 rAF 循环；按真实时间换算成「帧」推进物理，120Hz 屏不会翻倍加速
+   4. 每帧只算一次衰减系数（所有粒子共用），避免逐粒子 Math.pow
+   5. 粒子全部消失后立即停循环并隐藏画布
+   6. dt 上限 50ms —— 从后台标签页切回来不会瞬移
+   7. 尊重 prefers-reduced-motion：直接不放
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  /* 原版默认配色 */
+  var COLORS = ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff'];
+
+  /* ---- 与原版默认值对齐（均为「每帧」，按 60fps 计） ---- */
+  var PARTICLE_COUNT = 100;  /* 单炮 100 个 */
+  var START_VELOCITY = 45;   /* px/帧；实际取 0.5 ~ 1.5 倍 */
+  var DECAY = 0.9;           /* 每帧速度乘 0.9 */
+  var GRAVITY = 3;           /* 每帧额外 +3px（源码里 gravity:1 内部乘 3） */
+  /* 寿命：原版 200 帧（≈3.3s），这里按需求缩短到 2/3 ≈ 2.2s */
+  var TICKS = 133;
+  var SCALAR = 1;            /* 尺寸系数，纸条长度 = 10 * scalar */
+  var SPREAD = 70;           /* Basic Cannon 的 spread */
+  var ANGLE = 90;            /* 默认 angle：垂直向上 */
+
+  var SIZE = 10 * SCALAR;
+  var OVAL = 0.6;            /* 原版 ovalScalar：圆形粒子的半径系数 */
+  var LAMBDA = -Math.log(DECAY) * 60;   /* 连续时间阻尼系数 ≈ 6.32 /s */
+
+  var current = null;      /* 正在跑的循环，便于中途 stop() */
+
+  function makeParticle(x, y) {
+    var radAngle = ANGLE * Math.PI / 180;
+    var radSpread = SPREAD * Math.PI / 180;
+    return {
+      x: x,
+      y: y,
+      /* 原版：angle2D = -radAngle + (0.5*radSpread - rand*radSpread) */
+      angle2D: -radAngle + (0.5 * radSpread - Math.random() * radSpread),
+      velocity: (START_VELOCITY * 0.5) + (Math.random() * START_VELOCITY),
+      tick: 0,
+      totalTicks: TICKS,
+      /* 原版 shapes: ['square','circle'] 等概率取一种 */
+      shape: Math.random() < 0.5 ? 'square' : 'circle',
+      /* 纸条摆动的相位与角速度 */
+      wobble: Math.random() * 10,
+      wobbleSpeed: Math.min(0.11, Math.random() * 0.1 + 0.05),
+      /* 翻面角度：初始 [0.25π, 0.75π)，每帧 +0.1 */
+      tiltAngle: (Math.random() * 0.5 + 0.25) * Math.PI,
+      tiltSin: 0,
+      tiltCos: 0,
+      random: Math.random() + 2,
+      wobbleX: x,
+      wobbleY: y,
+      color: COLORS[(Math.random() * COLORS.length) | 0]
+    };
+  }
+
+  function update(p, k, decay) {
+    p.x += Math.cos(p.angle2D) * p.velocity * k;
+    p.y += Math.sin(p.angle2D) * p.velocity * k + GRAVITY * k;
+    p.velocity *= decay;
+    p.tick += k;
+
+    p.wobble += p.wobbleSpeed * k;
+    p.wobbleX = p.x + SIZE * Math.cos(p.wobble);
+    p.wobbleY = p.y + SIZE * Math.sin(p.wobble);
+
+    p.tiltAngle += 0.1 * k;
+    p.tiltSin = Math.sin(p.tiltAngle);
+    p.tiltCos = Math.cos(p.tiltAngle);
+    p.random = Math.random() + 2;
+  }
+
+  function draw(ctx, p) {
+    var progress = p.tick / p.totalTicks;
+    if (progress >= 1) return false;
+
+    /* 右下角与左上角各偏开 random*(tiltCos, tiltSin)，形成纸条厚度 */
+    var x1 = p.x + p.random * p.tiltCos;
+    var y1 = p.y + p.random * p.tiltSin;
+    var x2 = p.wobbleX + p.random * p.tiltCos;
+    var y2 = p.wobbleY + p.random * p.tiltSin;
+
+    ctx.globalAlpha = 1 - progress;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    if (p.shape === 'circle') {
+      /* 原版圆形分支：椭圆半径 = 两角距离 * 0.6，旋转 π/10*wobble */
+      ctx.ellipse(p.x, p.y,
+        Math.abs(x2 - x1) * OVAL,
+        Math.abs(y2 - y1) * OVAL,
+        Math.PI / 10 * p.wobble, 0, 2 * Math.PI);
+    } else {
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.wobbleX, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x1, p.wobbleY);
+      ctx.closePath();
+    }
+    ctx.fill();
+    return true;
+  }
+
+  /**
+   * 放一次彩带。
+   * @param {HTMLCanvasElement} canvas 画布（尺寸由调用方用 CSS 定好）
+   * @param {number} fireY 炮口在画布内的 y（CSS px）；省略则用画布底边
+   * @param {object} [opts] { particles: 每侧粒子数 }
+   * @returns {boolean} 是否真的播放了
+   */
+  function fire(canvas, fireY, opts) {
+    if (!canvas) return false;
+    if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+
+    stop();                          /* 上一发还没放完就先掐掉，避免两条循环 */
+    canvas.hidden = false;           /* 先显示，否则量到的尺寸是 0 */
+
+    var w = canvas.clientWidth;
+    var h = canvas.clientHeight;
+    if (!w || !h) { canvas.hidden = true; return false; }
+
+    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var pw = Math.round(w * dpr);
+    var ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.hidden = true; return false; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var per = (opts && opts.particles) || PARTICLE_COUNT;
+    var y = (fireY == null) ? h * 0.6 : fireY;
+    var parts = [];
+    /* Basic Cannon：单炮、炮口在水平中央 */
+    for (var i = 0; i < per; i++) parts.push(makeParticle(w / 2, y));
+
+    var stopped = false;
+    var raf = 0;
+    var last = 0;
+
+    function frame(now) {
+      if (stopped) return;
+      var dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
+      last = now;
+
+      /* 把真实时间换算成「帧数」，物理仍按原版的每帧步长推进 */
+      var k = dt * 60;
+      var decay = Math.exp(-LAMBDA * dt);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      var alive = 0;
+      for (var j = 0; j < parts.length; j++) {
+        var p = parts[j];
+        if (p.tick >= p.totalTicks) continue;
+        update(p, k, decay);
+        /* 明显飞出画布就不画了（画布边缘本身也会裁切，这里只是省算力） */
+        if (p.x < -120 || p.x > w + 120 || p.y > h + 120) { p.tick = p.totalTicks; continue; }
+        if (draw(ctx, p)) alive++;
+      }
+      ctx.globalAlpha = 1;
+
+      if (!alive) { finish(); return; }
+      raf = global.requestAnimationFrame(frame);
+    }
+
+    function finish() {
+      stopped = true;
+      current = null;
+      if (raf) global.cancelAnimationFrame(raf);
+      raf = 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      canvas.hidden = true;
+    }
+
+    current = { finish: finish };
+    raf = global.requestAnimationFrame(frame);
+    return true;
+  }
+
+  /** 中止正在播放的彩带（切换页面时用） */
+  function stop() {
+    if (current) current.finish();
+    current = null;
+  }
+
+  global.Confetti = { fire: fire, stop: stop, colors: COLORS };
+})(window);
+
+</script>
 <script>
 (function () {
   'use strict';
@@ -1871,7 +2184,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     subject.banks.forEach(function (bank) {
       bank.groups.forEach(function (group) {
         group.items.forEach(function (item) {
-          QUESTION_INDEX.set(item.k, { item: item, group: group, bank: bank });
+          QUESTION_INDEX.set(item.k, { item: item, group: group, bank: bank, subject: subject });
         });
       });
     });
@@ -1983,7 +2296,8 @@ pre.code code { font-family: inherit; white-space: pre; }
     sheetTitle: $('#sheetTitle'),
     sheetText: $('#sheetText'),
     sheetActions: $('#sheetActions'),
-    toast: $('#toast')
+    toast: $('#toast'),
+    confetti: $('#confetti')
   };
 
   /* ---------------- 文本渲染 ---------------- */
@@ -2149,24 +2463,40 @@ pre.code code { font-family: inherit; white-space: pre; }
       '</button>';
   }
 
-  function mistakeGroups() {
+  function mistakeTree() {
     var map = new Map();
-    var groups = [];
+    var subjects = [];
+
     mistakes.forEach(function (rec) {
       var hit = QUESTION_INDEX.get(rec.k);
       if (!hit) return;
-      var group = map.get(hit.group.id);
+
+      var subject = map.get(hit.subject.key);
+      if (!subject) {
+        subject = { key: hit.subject.key, title: hit.subject.title, types: new Map(), list: [], total: 0 };
+        map.set(hit.subject.key, subject);
+        subjects.push(subject);
+      }
+      subject.total += 1;
+
+      var group = subject.types.get(hit.group.id);
       if (!group) {
         group = { id: hit.group.id, type: hit.group.type, title: hit.group.title, rows: [] };
-        map.set(hit.group.id, group);
-        groups.push(group);
+        subject.types.set(hit.group.id, group);
+        subject.list.push(group);
       }
       group.rows.push({ rec: rec, item: hit.item, group: hit.group });
     });
-    groups.sort(function (a, b) {
-      return TYPE_ORDER_UI.indexOf(a.type) - TYPE_ORDER_UI.indexOf(b.type);
+
+    subjects.forEach(function (subject) {
+      subject.list.sort(function (a, b) {
+        return TYPE_ORDER_UI.indexOf(a.type) - TYPE_ORDER_UI.indexOf(b.type);
+      });
     });
-    return groups;
+
+    var order = LIBRARY.map(function (s) { return s.key; });
+    subjects.sort(function (a, b) { return order.indexOf(a.key) - order.indexOf(b.key); });
+    return subjects;
   }
 
   function mistakeRow(row) {
@@ -2185,8 +2515,8 @@ pre.code code { font-family: inherit; white-space: pre; }
   }
 
   function renderMistakes() {
-    var groups = mistakeGroups();
-    var total = groups.reduce(function (n, group) { return n + group.rows.length; }, 0);
+    var tree = mistakeTree();
+    var total = tree.reduce(function (n, subject) { return n + subject.total; }, 0);
     els.mistakesMeta.textContent = total ? total + ' 题' : '';
 
     if (!total) {
@@ -2197,28 +2527,55 @@ pre.code code { font-family: inherit; white-space: pre; }
 
     els.mistakesBody.innerHTML =
       '<button class="btn-primary review-start" data-act="start-review">开始复习 · ' + total + ' 题</button>' +
-      groups.map(function (group) {
-        return '<section class="r-sec">' +
-          '<h2 class="r-sec-title"><span>' + esc(group.title) + '</span><i>' + group.rows.length + '</i></h2>' +
-          '<div class="card">' + group.rows.map(mistakeRow).join('') + '</div>' +
+      tree.map(function (subject) {
+        return '<section class="wk-subject">' +
+          '<h2 class="wk-subject-title"><span>' + esc(subject.title) + '</span><i>' + subject.total + '</i></h2>' +
+          subject.list.map(function (group) {
+            return '<div class="wk-type">' +
+              '<div class="wk-type-head">' +
+                '<span class="wk-type-name">' + esc(group.title) + '</span>' +
+                '<i>' + group.rows.length + '</i>' +
+                '<button class="wk-practice" data-act="start-review" data-group="' + esc(group.id) + '">练习</button>' +
+              '</div>' +
+              '<div class="card">' + group.rows.map(mistakeRow).join('') + '</div>' +
+            '</div>';
+          }).join('') +
         '</section>';
       }).join('') +
       '<button class="clear-mistakes" data-act="clear-mistakes">清空错题集</button>';
   }
 
-  function startReview() {
-    var groups = mistakeGroups();
+  function startReview(groupId) {
     var pool = [];
-    var list = groups.map(function (group) {
-      var items = group.rows.map(function (row) {
-        pool.push({ item: row.item, group: row.group });
-        return row.item;
-      });
-      return { id: group.id, type: group.type, title: group.title, items: items };
+    var map = new Map();
+    var list = [];
+
+    mistakes.forEach(function (rec) {
+      var hit = QUESTION_INDEX.get(rec.k);
+      if (!hit) return;
+      if (groupId && hit.group.id !== groupId) return;
+
+      pool.push({ item: hit.item, group: hit.group });
+
+      var group = map.get(hit.group.id);
+      if (!group) {
+        group = { id: hit.group.id, type: hit.group.type, title: hit.group.title, items: [] };
+        map.set(hit.group.id, group);
+        list.push(group);
+      }
+      group.items.push(hit.item);
     });
-    if (!pool.length) { toast('错题集是空的'); return; }
+
+    if (!pool.length) { toast('错题集是空的'); return false; }
+
+    list.sort(function (a, b) {
+      return TYPE_ORDER_UI.indexOf(a.type) - TYPE_ORDER_UI.indexOf(b.type);
+    });
+
     var bank = { id: '__wrong__', title: '错题集', groups: list, count: pool.length };
-    startSession(bank, null, { pool: pool, label: '错题复习' });
+    var label = (groupId && list.length === 1) ? '错题复习 · ' + list[0].title : '错题复习';
+    startSession(bank, null, { pool: pool, label: label });
+    return true;
   }
 
   /* ---------------- 遮罩层 ---------------- */
@@ -2236,6 +2593,7 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   function closeOverlay(node) {
     if (node.hidden) return;
+    if (node === els.result && window.Confetti) window.Confetti.stop();
     node.classList.remove('is-open');
     lockCount = Math.max(0, lockCount - 1);
     if (!lockCount) document.body.classList.remove('locked');
@@ -2632,12 +2990,48 @@ pre.code code { font-family: inherit; white-space: pre; }
     renderQuestion();
   }
 
+  function autoGradeShort() {
+    var s = state.session;
+    var q = currentQuestion();
+    if (!s || !q || q.type !== 'short' || s.answers.has(q.uid)) return;
+    s.answers.set(q.uid, { value: null, correct: true, manual: false, auto: true });
+    s.revealed[q.uid] = true;
+  }
+
   function goNext() {
     var s = state.session;
     if (!s) return;
-    if (s.index >= s.list.length - 1) { finishSession(); return; }
+    autoGradeShort();
+
+    if (s.index >= s.list.length - 1) {
+      var last = s.list[s.index];
+      if (last && !s.answers.has(last.uid)) {
+        askEndSession();
+        return;
+      }
+      finishSession();
+      return;
+    }
+
     s.index += 1;
     renderQuestion({ enter: 1 });
+  }
+
+  function askEndSession() {
+    var s = state.session;
+    if (!s) return;
+    var left = s.list.reduce(function (n, q) {
+      return n + (s.answers.has(q.uid) ? 0 : 1);
+    }, 0);
+
+    showSheet({
+      title: '后面没有题目了',
+      text: '还有 ' + left + ' 题未作答，现在结束吗？',
+      actions: [
+        { label: '继续答题' },
+        { label: '结束答题', kind: 'primary', onSelect: finishSession }
+      ]
+    });
   }
 
   function goPrev() {
@@ -2652,12 +3046,27 @@ pre.code code { font-family: inherit; white-space: pre; }
     var s = state.session;
     if (!s) return;
 
+    /* 简答题是自评，没选「答对了 / 没答对」就默认算对 */
+    s.list.forEach(function (q) {
+      if (q.type === 'short' && !s.answers.has(q.uid)) {
+        s.answers.set(q.uid, { value: null, correct: true, manual: false, auto: true });
+        s.revealed[q.uid] = true;
+      }
+    });
+
     var rows = s.list.map(function (q) {
       return { q: q, a: s.answers.get(q.uid) || null };
     });
     var correct = rows.filter(function (r) { return r.a && r.a.correct; }).length;
     var total = rows.length;
     var wrong = total - correct;
+
+    var reviewRemovable = [];
+    if (s.bank && s.bank.id === '__wrong__') {
+      rows.forEach(function (row) {
+        if (row.a && row.a.correct && findMistake(row.q.k)) reviewRemovable.push(row.q.k);
+      });
+    }
 
     state.result = {
       rows: rows,
@@ -2666,7 +3075,8 @@ pre.code code { font-family: inherit; white-space: pre; }
       total: total,
       rate: total ? Math.round((correct / total) * 100) : 0,
       label: s.label,
-      rawPool: s.rawPool
+      rawPool: s.rawPool,
+      reviewRemovable: reviewRemovable
     };
 
     openOverlay(els.result);
@@ -2710,14 +3120,8 @@ pre.code code { font-family: inherit; white-space: pre; }
     var C = 2 * Math.PI * 54;
     var stats = typeStats(r.rows);
     var fromWrongSet = state.session && state.session.bank && state.session.bank.id === '__wrong__';
+    var cleanCount = (r.reviewRemovable || []).length;
     var wrongRows = r.rows.filter(function (row) { return !(row.a && row.a.correct); });
-    var groupOrder = (state.session && state.session.bank) ? state.session.bank.groups.map(function (g) { return g.id; }) : [];
-    wrongRows.sort(function (a, b) {
-      var ga = groupOrder.indexOf(a.q.gid);
-      var gb = groupOrder.indexOf(b.q.gid);
-      if (ga !== gb) return ga - gb;
-      return Number(a.q.uid.split('/').pop()) - Number(b.q.uid.split('/').pop());
-    });
     var groupOrder = (state.session && state.session.bank) ? state.session.bank.groups.map(function (g) { return g.id; }) : [];
     wrongRows.sort(function (a, b) {
       var ga = groupOrder.indexOf(a.q.gid);
@@ -2744,10 +3148,13 @@ pre.code code { font-family: inherit; white-space: pre; }
         '<div class="stat bad"><span class="stat-k"><i class="dot bad"></i>错误</span><b data-count="' + r.wrong + '">0</b></div>' +
       '</div>' +
       '<div class="actions">' +
+        (cleanCount
+          ? '<button class="btn-clean" data-act="clean-review">移出已答对的 ' + cleanCount + ' 题</button>'
+          : '') +
         (r.wrong > 0
-          ? '<button class="btn-primary" data-act="retry">重做错题 · ' + r.wrong + '</button>' +
+          ? '<button class="' + (cleanCount ? 'btn-secondary' : 'btn-primary') + '" data-act="retry">重做错题 · ' + r.wrong + '</button>' +
             '<button class="btn-secondary" data-act="again">再练一次</button>'
-          : '<button class="btn-primary" data-act="again">再练一次</button>') +
+          : '<button class="' + (cleanCount ? 'btn-secondary' : 'btn-primary') + '" data-act="again">再练一次</button>') +
         '<button class="btn-secondary" data-act="home">' + (fromWrongSet ? '返回错题集' : '返回题库') + '</button>' +
       '</div>';
 
@@ -2791,6 +3198,12 @@ pre.code code { font-family: inherit; white-space: pre; }
         window.setTimeout(function () { node.style.width = node.dataset.w + '%'; }, i * 90);
       });
     }, 220);
+
+    if (r.total > 0 && r.correct === r.total && els.confetti && window.Confetti) {
+      window.setTimeout(function () {
+        if (!els.result.hidden) window.Confetti.fire(els.confetti);
+      }, 900);
+    }
     els.result.scrollTop = 0;
     var scroll = $('.result-scroll', els.result);
     if (scroll) scroll.scrollTop = 0;
@@ -2991,7 +3404,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     }
 
     if (act === 'start-review') {
-      startReview();
+      startReview(node.dataset.group || '');
       return;
     }
 
@@ -3111,6 +3524,20 @@ pre.code code { font-family: inherit; white-space: pre; }
       return;
     }
 
+    if (act === 'clean-review') {
+      var keys = (state.result && state.result.reviewRemovable) || [];
+      if (!keys.length) return;
+      mistakes = mistakes.filter(function (rec) { return keys.indexOf(rec.k) === -1; });
+      saveMistakes();
+      renderMistakeEntry();
+      state.result.reviewRemovable = [];
+      actionNode.textContent = '已移出 ' + keys.length + ' 题';
+      actionNode.disabled = true;
+      actionNode.classList.add('is-done');
+      toast('已移出 ' + keys.length + ' 题');
+      return;
+    }
+
     if (act === 'retry') {
       var pool = state.result.rows.filter(function (row) { return !(row.a && row.a.correct); })
         .map(function (row) { return { item: row.q.raw, group: groupOf(row.q) }; });
@@ -3126,8 +3553,16 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (act === 'again') {
       var session = state.session;
       var againPool = state.result.rawPool;
+      var reviewAgain = session.bank && session.bank.id === '__wrong__';
       closeOverlay(els.result);
       state.result = null;
+      if (reviewAgain) {
+        if (!startReview()) {
+          closeOverlay(els.session);
+          state.session = null;
+        }
+        return;
+      }
       startSession(session.bank, session.group, { preserve: true, pool: againPool, label: session.label });
       return;
     }
