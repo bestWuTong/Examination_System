@@ -39,6 +39,7 @@ Q_RE = re.compile(r"^\s*(\d{1,3})\s*[、.．]\s*(.*)$")
 OPT_RE = re.compile(r"^\s*([A-H])\s*[、.．]\s*(.*)$")
 ANS_RE = re.compile(r"^\s*【\s*答\s*案\s*】\s*(.*)$")
 REF_RE = re.compile(r"^\s*【\s*参考答案\s*】\s*(.*)$")
+EXPL_RE = re.compile(r"^\s*【\s*解\s*析\s*】\s*(.*)$")
 BLANK_RE = re.compile(r"_{2,}|＿{2,}")
 
 TYPE_RULES = [
@@ -182,6 +183,10 @@ def finalize(group, raw, warnings, where):
             warnings.append(f"{where}: 简答题没有参考答案")
             item["a"] = "（原题未提供参考答案）"
 
+    explanation = "\n".join(part for part in raw.get("explain", []) if part).strip()
+    if explanation:
+        item["e"] = explanation
+
     return item
 
 
@@ -228,6 +233,7 @@ def parse_document(path, warnings):
         if kind == "p":
             ans = ANS_RE.match(text)
             ref = REF_RE.match(text)
+            expl = EXPL_RE.match(text)
             if ans and raw is not None:
                 raw["answer"] = ans.group(1).strip()
                 mode = "done"
@@ -238,14 +244,28 @@ def parse_document(path, warnings):
                 if tail:
                     raw["ref"].append(("p", tail))
                 continue
+            if expl and raw is not None:
+                mode = "explain"
+                tail = expl.group(1).strip()
+                if tail:
+                    raw["explain"].append(tail)
+                continue
 
         q = Q_RE.match(text) if kind == "p" else None
         if group is not None and q and int(q.group(1)) == expect_no and mode != "ref":
             close_question()
-            raw = {"stem": [q.group(2).strip()], "options": [], "answer": "", "ref": []}
+            raw = {"stem": [q.group(2).strip()], "options": [], "answer": "", "ref": [], "explain": []}
             mode = "stem"
             expect_no += 1
             expect_opt = "A"
+            continue
+
+        if mode == "explain":
+            if raw is not None:
+                if kind == "code":
+                    raw["explain"].append("```\n" + text + "\n```")
+                else:
+                    raw["explain"].append(text)
             continue
 
         # 参考答案里的正文可能是「1. ...」这类编号，优先按引用内容处理
@@ -253,7 +273,7 @@ def parse_document(path, warnings):
             q2 = Q_RE.match(text)
             if group is not None and q2 and int(q2.group(1)) == expect_no:
                 close_question()
-                raw = {"stem": [q2.group(2).strip()], "options": [], "answer": "", "ref": []}
+                raw = {"stem": [q2.group(2).strip()], "options": [], "answer": "", "ref": [], "explain": []}
                 mode = "stem"
                 expect_no += 1
                 expect_opt = "A"
@@ -364,6 +384,9 @@ def merge_groups(groups, warnings, source):
             signature = norm_q + "||" + answer
 
             if signature in slot["seen"]:
+                kept = slot["seen"][signature]
+                if not kept.get("e") and item.get("e"):
+                    kept["e"] = item["e"]
                 duplicates += 1
                 continue
 
@@ -371,7 +394,7 @@ def merge_groups(groups, warnings, source):
             if previous is not None and previous != answer:
                 warnings.append(f"{source} · {group['title']}：题干重复但答案不一致，已保留两条 → {item['q'][:28]}…")
 
-            slot["seen"][signature] = True
+            slot["seen"][signature] = item
             slot["answers"].setdefault(norm_q, answer)
             slot["items"].append(item)
 

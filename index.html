@@ -387,6 +387,7 @@ code.inline-code {
   position: relative;
   width: min(760px, 100%);
   margin: 0 auto;
+  overflow-x: hidden;
   padding: 10px 22px calc(env(safe-area-inset-bottom) + 64px);
 }
 
@@ -667,6 +668,7 @@ code.inline-code {
 .q-scroll {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 6px 20px 26px;
@@ -843,6 +845,33 @@ code.inline-code {
 
 .blank-chip.is-ok { background: var(--green-soft); color: var(--green); }
 .blank-chip.is-bad { background: var(--red-soft); color: var(--red); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+/* 解析 */
+.explain {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+
+.explain-label {
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--label-3);
+}
+
+.explain-body { font-size: 14px; line-height: 1.72; color: var(--label-2); }
+.explain-body .tx + .tx { margin-top: 6px; }
+.explain-body pre.code { background: var(--card); font-size: 12px; margin: 10px 0; }
+
+.qa-explain {
+  margin: 12px 0 0 28px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--fill);
+}
 
 /* 反馈 */
 .feedback {
@@ -1026,7 +1055,7 @@ pre.code code { font-family: inherit; white-space: pre; }
   padding: calc(env(safe-area-inset-top) + 12px) 20px 0;
 }
 
-.result-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px calc(env(safe-area-inset-bottom) + 32px); }
+.result-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 20px calc(env(safe-area-inset-bottom) + 32px); }
 .result-inner { width: min(640px, 100%); margin: 0 auto; }
 
 .hero { display: flex; flex-direction: column; align-items: center; padding: 12px 0 26px; }
@@ -1445,6 +1474,7 @@ pre.code code { font-family: inherit; white-space: pre; }
 .mistakes-scroll {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 4px 20px calc(env(safe-area-inset-bottom) + 40px);
@@ -2637,6 +2667,7 @@ pre.code code { font-family: inherit; white-space: pre; }
       gtitle: group.title,
       text: item.q,
       answer: item.a,
+      explain: item.e || '',
       raw: item
     };
 
@@ -2777,6 +2808,8 @@ pre.code code { font-family: inherit; white-space: pre; }
       body += feedbackHTML(q, ans, q.type === 'single' || q.type === 'multi');
     }
 
+    if (ans && q.explain) body += explainHTML(q);
+
     var blankMode = q.type === 'blank' ? (ans ? 'chip' : 'input') : 'none';
     var blankValues = q.type === 'blank'
       ? (ans ? ans.value : (s.draft.get(q.uid) || []))
@@ -2820,7 +2853,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (opts.enter) {
       els.qCard.animate(
         [
-          { opacity: 0, transform: 'translateX(' + (opts.enter === -1 ? -22 : 22) + 'px) scale(.994)' },
+          { opacity: 0, transform: 'translateY(' + (opts.enter === -1 ? -14 : 14) + 'px) scale(.994)' },
           { opacity: 1, transform: 'none' }
         ],
         { duration: 440, easing: 'cubic-bezier(.22,1,.36,1)' }
@@ -2839,6 +2872,14 @@ pre.code code { font-family: inherit; white-space: pre; }
 
     els.prevBtn.disabled = s.index === 0;
     updateFooter();
+  }
+
+  function explainHTML(q) {
+    if (!q.explain) return '';
+    return '<div class="explain">' +
+      '<div class="explain-label">解析</div>' +
+      '<div class="explain-body">' + renderAnswer(q.explain) + '</div>' +
+    '</div>';
   }
 
   function feedbackHTML(q, ans, showLetter) {
@@ -3236,6 +3277,8 @@ pre.code code { font-family: inherit; white-space: pre; }
         '<div class="ri-line"><span>答案</span><b class="ok">' + (isShort ? '见下方参考答案' : esc(right)) + '</b></div>' +
       '</div>' +
       (isShort ? '<div class="ri-answer" data-act="expand-answer">' + renderAnswer(right) + '</div>' : '') +
+      (q.explain ? '<div class="explain"><div class="explain-label">解析</div>' +
+        '<div class="explain-body">' + renderAnswer(q.explain) + '</div></div>' : '') +
     '</div>';
   }
 
@@ -3282,6 +3325,10 @@ pre.code code { font-family: inherit; white-space: pre; }
           answers: blanks
         }) +
       '</div></div>' + body +
+      (item.e ? '<div class="qa-explain">' +
+        '<div class="explain-label">解析</div>' +
+        '<div class="explain-body">' + renderAnswer(item.e) + '</div>' +
+      '</div>' : '') +
     '</article>';
   }
 
