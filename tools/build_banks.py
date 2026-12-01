@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+把「原始题库/<科目>/*.docx」解析成「banks/<科目>.js」。
+
+用法:
+    python tools/build_banks.py                # 解析全部
+    python tools/build_banks.py --only web     # 只解析某个科目(目录名包含 web)
+
+题库 JS 采用浏览器全局注册的方式，本地双击 index.html 也能直接读取，
+不依赖 fetch / 本地服务器。
+
+题目字段（紧凑格式，便于手工维护）:
+    single  单选题  { q, o: [选项...], a: "B" }
+    multi   多选题  { q, o: [选项...], a: "ABC" }
+    judge   判断题  { q, a: true }
+    blank   填空题  { q, a: [["答案1", "备选1"], ["答案2"]] }
+    short   简答题  { q, a: "参考答案（可用 ``` 包裹代码）" }
+"""
+
+import json
+import os
+import re
+import sys
+
+try:
+    import docx
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+except ImportError:
+    sys.exit("缺少 python-docx：pip install python-docx")
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_DIR = os.path.join(os.path.dirname(ROOT), "原始题库")
+OUT_DIR = os.path.join(ROOT, "banks")
+
+SECTION_RE = re.compile(r"^\s*[一二三四五六七八九十]+\s*[、.．]\s*(.+?)\s*$")
+Q_RE = re.compile(r"^\s*(\d{1,3})\s*[、.．]\s*(.*)$")
+OPT_RE = re.compile(r"^\s*([A-H])\s*[、.．]\s*(.*)$")
+ANS_RE = re.compile(r"^\s*【\s*答\s*案\s*】\s*(.*)$")
+REF_RE = re.compile(r"^\s*【\s*参考答案\s*】\s*(.*)$")
+BLANK_RE = re.compile(r"_{2,}|＿{2,}")
+
+TYPE_RULES = [
+    ("单选", "single"),
+    ("多选", "multi"),
+    ("判断", "judge"),
+    ("填空", "blank"),
+    ("简答", "short"),
+    ("问答", "short"),
+    ("编程", "short"),
+    ("代码", "short"),
+    ("读程序", "short"),
+]
+
+
+def type_of(title):
+    for key, value in TYPE_RULES:
+        if key in title:
+            return value
+    return "short"
+
+
+def iter_blocks(document):
+    for child in document.element.body.iterchildren():
+        if child.tag.endswith("}p"):
+            yield "p", Paragraph(child, document).text
+        elif child.tag.endswith("}tbl"):
+            table = Table(child, document)
+            cells = []
+            for row in table.rows:
+                cells.append("\t".join(c.text for c in row.cells))
+            yield "code", "\n".join(cells)
+
+
+def clean(text):
+    return re.sub(r"[ \t\u3000]+", " ", text.replace("\u00a0", " ")).strip()
+
+
+def keep_code(text):
+    """代码块保留缩进，只清理行尾空白与首尾空行。"""
+    lines = [line.replace("\u00a0", " ").rstrip() for line in text.split("\n")]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines)
+
+
+def split_alternatives(value):
+    value = value.strip()
+    out = []
+
+    def push(item):
+        item = item.strip()
+        if item and item not in out:
+            out.append(item)
+
+    push(value)
+    match = re.match(r"^(.*?)[（(]([^）)]*)[）)](.*)$", value)
+    if match:
+        base = (match.group(1) + match.group(3)).strip()
+        push(base)
+        push(match.group(2))
+    for piece in re.split(r"\s*[/|]\s*", value):
+        push(piece)
+    return [item for item in out if item]
+
+
+def normalize_judge(answer):
+    letters = re.findall(r"[A-H]", answer.upper())
+    if letters:
+        return letters[0] == "A"
+    if "对" in answer or "正确" in answer or "是" in answer:
+        return True
+    if "错" in answer or "错误" in answer or "否" in answer:
+        return False
+    return True
+
+
+def finalize(group, raw, warnings, where):
+    """把中间结构转成紧凑题库字段。"""
+    stem = "\n".join(raw["stem"]).strip()
+    if not stem:
+        warnings.append(f"{where}: 题目正文为空，已跳过")
+        return None
+
+    kind = group["type"]
+    answer = (raw["answer"] or "").strip()
+    item = {"q": stem}
+
+    if kind == "single":
+        letters = re.findall(r"[A-H]", answer.upper())
+        if not letters:
+            warnings.append(f"{where}: 单选题缺少答案 {answer!r}")
+            return None
+        index = ord(letters[0]) - 65
+        if index >= len(raw["options"]):
+            warnings.append(f"{where}: 单选题答案 {letters[0]} 超出选项范围")
+            return None
+        item["o"] = raw["options"]
+        item["a"] = letters[0]
+
+    elif kind == "multi":
+        letters = re.findall(r"[A-H]", answer.upper())
+        if not letters:
+            warnings.append(f"{where}: 多选题缺少答案 {answer!r}")
+            return None
+        item["o"] = raw["options"]
+        item["a"] = "".join(sorted(set(letters)))
+
+    elif kind == "judge":
+        item["a"] = normalize_judge(answer)
+
+    elif kind == "blank":
+        blanks = len(BLANK_RE.findall(stem))
+        blanks = max(blanks, 1)
+        parts = [p for p in re.split(r"\s*[、；;]\s*", answer) if p.strip()]
+        if not parts:
+            warnings.append(f"{where}: 填空题缺少答案")
+            return None
+        if len(parts) != blanks:
+            if blanks == 1:
+                parts = ["、".join(parts)]
+            elif len(parts) < blanks:
+                warnings.append(f"{where}: 填空 {blanks} 空，答案只有 {len(parts)} 段，已补齐")
+                parts += [""] * (blanks - len(parts))
+            else:
+                warnings.append(f"{where}: 填空 {blanks} 空，答案有 {len(parts)} 段，已合并多余部分")
+                parts = parts[: blanks - 1] + ["、".join(parts[blanks - 1:])]
+        item["a"] = [split_alternatives(p) for p in parts]
+
+    else:  # short
+        lines = []
+        for kind_, text in raw["ref"]:
+            if kind_ == "code":
+                lines.append("```\n" + text.strip("\n") + "\n```")
+            else:
+                lines.append(text.strip())
+        item["a"] = "\n".join(line for line in lines if line).strip()
+        if not item["a"]:
+            warnings.append(f"{where}: 简答题没有参考答案")
+            item["a"] = "（原题未提供参考答案）"
+
+    return item
+
+
+def parse_document(path, warnings):
+    document = docx.Document(path)
+    groups = []
+    group = None
+    raw = None
+    mode = None
+    expect_no = 1
+    expect_opt = "A"
+
+    def close_question():
+        nonlocal raw
+        if group is not None and raw is not None:
+            where = f"{os.path.basename(path)} §{group['title']} #{len(group['items']) + 1}"
+            item = finalize(group, raw, warnings, where)
+            if item:
+                group["items"].append(item)
+        raw = None
+
+    for kind, text in iter_blocks(document):
+        if kind == "code":
+            text = keep_code(text)
+        else:
+            text = clean(text)
+        if not text:
+            continue
+
+        if kind == "p" and SECTION_RE.match(text) and "题" in text and len(text) <= 40:
+            close_question()
+            title = re.sub(r"[（(].*?[）)]\s*$", "", text)
+            title = title.split("、", 1)[-1].strip()
+            group = {"type": type_of(title), "title": title, "items": []}
+            groups.append(group)
+            expect_no = 1
+            expect_opt = "A"
+            mode = None
+            continue
+
+        if raw is not None and kind == "p" and (ANS_RE.match(text) or REF_RE.match(text)):
+            pass
+
+        if kind == "p":
+            ans = ANS_RE.match(text)
+            ref = REF_RE.match(text)
+            if ans and raw is not None:
+                raw["answer"] = ans.group(1).strip()
+                mode = "done"
+                continue
+            if ref and raw is not None:
+                mode = "ref"
+                tail = ref.group(1).strip()
+                if tail:
+                    raw["ref"].append(("p", tail))
+                continue
+
+        q = Q_RE.match(text) if kind == "p" else None
+        if group is not None and q and int(q.group(1)) == expect_no and mode != "ref":
+            close_question()
+            raw = {"stem": [q.group(2).strip()], "options": [], "answer": "", "ref": []}
+            mode = "stem"
+            expect_no += 1
+            expect_opt = "A"
+            continue
+
+        # 参考答案里的正文可能是「1. ...」这类编号，优先按引用内容处理
+        if mode == "ref":
+            q2 = Q_RE.match(text)
+            if group is not None and q2 and int(q2.group(1)) == expect_no:
+                close_question()
+                raw = {"stem": [q2.group(2).strip()], "options": [], "answer": "", "ref": []}
+                mode = "stem"
+                expect_no += 1
+                expect_opt = "A"
+                continue
+            if raw is not None:
+                raw["ref"].append((kind, text))
+            continue
+
+        if raw is None:
+            continue
+
+        if kind == "code":
+            raw["stem"].append("```\n" + text + "\n```")
+            continue
+
+        opt = OPT_RE.match(text)
+        if opt and group["type"] in ("single", "multi") and opt.group(1) == expect_opt:
+            raw["options"].append(opt.group(2).strip())
+            expect_opt = chr(ord(expect_opt) + 1)
+            continue
+
+        if group["type"] == "judge" and opt:
+            continue
+
+        raw["stem"].append(text)
+
+    close_question()
+    return [g for g in groups if g["items"]]
+
+
+def pretty(text):
+    """中英文之间补一个空格，读起来更顺。"""
+    text = re.sub(r"([\u4e00-\u9fff])([A-Za-z0-9(])", r"\1 \2", text)
+    return re.sub(r"([A-Za-z0-9)])([\u4e00-\u9fff])", r"\1 \2", text)
+
+
+def ascii_key(text, fallback):
+    letters = re.findall(r"[A-Za-z]+", text)
+    if letters:
+        return "".join(letters).lower()
+    return fallback
+
+
+def dump_string(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
+def item_block(item):
+    flat = "{ " + ", ".join(f"{k}: {dump_string(v) if isinstance(v, str) else dump_array(v)}" for k, v in item.items()) + " }"
+    if len(flat) <= 116:
+        return "            " + flat + ","
+    lines = ["            {"]
+    for key, value in item.items():
+        rendered = dump_string(value) if isinstance(value, str) else dump_array(value)
+        lines.append(f"              {key}: {rendered},")
+    lines.append("            },")
+    return "\n".join(lines)
+
+
+def dump_array(value):
+    if isinstance(value, list):
+        return "[" + ", ".join(dump_array(v) for v in value) + "]"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if value is None:
+        return "null"
+    return dump_string(value)
+
+
+TYPE_ORDER = ["single", "judge", "multi", "blank", "short"]
+
+
+def merge_groups(groups, warnings, source):
+    """把一份或多份试卷里的题目按题型合并，完全重复的题只留一份。"""
+    merged = {}
+    duplicates = 0
+
+    for group in groups:
+        kind = group["type"]
+        slot = merged.get(kind)
+        if slot is None:
+            slot = {"title": group["title"], "items": [], "seen": {}, "answers": {}}
+            merged[kind] = slot
+
+        for item in group["items"]:
+            norm_q = re.sub(r"\s+", "", item["q"])
+            answer = json.dumps(item["a"], ensure_ascii=False, sort_keys=True)
+            signature = norm_q + "||" + answer
+
+            if signature in slot["seen"]:
+                duplicates += 1
+                continue
+
+            previous = slot["answers"].get(norm_q)
+            if previous is not None and previous != answer:
+                warnings.append(f"{source} · {group['title']}：题干重复但答案不一致，已保留两条 → {item['q'][:28]}…")
+
+            slot["seen"][signature] = True
+            slot["answers"].setdefault(norm_q, answer)
+            slot["items"].append(item)
+
+    return merged, duplicates
+
+
+def build_subject(subject_dir):
+    name = os.path.basename(subject_dir)
+    warnings = []
+    parsed = []
+    files = sorted(f for f in os.listdir(subject_dir) if f.lower().endswith(".docx") and not f.startswith("~$"))
+    key = ascii_key(name, "subject")
+
+    for filename in files:
+        groups = parse_document(os.path.join(subject_dir, filename), warnings)
+        if groups:
+            parsed.extend(groups)
+
+    merged, duplicates = merge_groups(parsed, warnings, name)
+
+    order = TYPE_ORDER + [k for k in merged if k not in TYPE_ORDER]
+    banks = []
+    for index, kind in enumerate(order):
+        slot = merged.get(kind)
+        if not slot or not slot["items"]:
+            continue
+        title = slot["title"] or f"题库 {index + 1}"
+        bank_id = f"{key}-{kind}"
+        banks.append({
+            "id": bank_id,
+            "title": title,
+            "groups": [{
+                "id": bank_id,
+                "type": kind,
+                "title": title,
+                "items": slot["items"],
+            }],
+        })
+
+    return key, pretty(name), banks, warnings, duplicates
+
+
+def render_subject(subject_key, subject_name, banks):
+    total = sum(len(g["items"]) for b in banks for g in b["groups"])
+    out = []
+    out.append("/* " + "-" * 72)
+    out.append(f"   {subject_name} · {len(banks)} 个题库 · {total} 题")
+    out.append("   " + "-" * 72 + " */")
+    out.append("")
+    out.append("ExamLibrary.add({")
+    out.append(f"  key: {dump_string(subject_key)},")
+    out.append(f"  title: {dump_string(subject_name)},")
+    out.append("  banks: [")
+    for b in banks:
+        count = sum(len(g["items"]) for g in b["groups"])
+        out.append("    {")
+        out.append(f"      id: {dump_string(b['id'])}, title: {dump_string(b['title'])}, count: {count},")
+        out.append("      groups: [")
+        for g in b["groups"]:
+            out.append("        {")
+            out.append(f"          id: {dump_string(g['id'])}, type: {dump_string(g['type'])},")
+            out.append(f"          title: {dump_string(g['title'])}, count: {len(g['items'])},")
+            out.append("          items: [")
+            for item in g["items"]:
+                out.append(item_block(item))
+            out.append("          ]")
+            out.append("        },")
+        out.append("      ]")
+        out.append("    },")
+    out.append("  ]")
+    out.append("});")
+    out.append("")
+    return out, total
+
+
+def main():
+    if not os.path.isdir(SRC_DIR):
+        sys.exit(f"找不到原始题库目录: {SRC_DIR}")
+    os.makedirs(OUT_DIR, exist_ok=True)
+
+    subjects = sorted(
+        d for d in os.listdir(SRC_DIR)
+        if os.path.isdir(os.path.join(SRC_DIR, d))
+    )
+    if not subjects:
+        sys.exit("原始题库中没有科目目录")
+
+    warnings = []
+    blocks = []
+    report = []
+    total_all = 0
+    bank_all = 0
+    dup_all = 0
+
+    for subject in subjects:
+        key, name, banks, subject_warnings, duplicates = build_subject(os.path.join(SRC_DIR, subject))
+        warnings.extend(subject_warnings)
+        if not banks:
+            warnings.append(f"{subject}: 未解析出任何题目")
+            continue
+        lines, total = render_subject(key, name, banks)
+        blocks.extend(lines)
+        total_all += total
+        bank_all += len(banks)
+        dup_all += duplicates
+        report.append((name, banks, total))
+
+    if not blocks:
+        sys.exit("没有解析出任何题目")
+
+    header = [
+        "/* " + "=" * 74,
+        f"   题库数据 · {len(report)} 个科目 / {bank_all} 个题库 / {total_all} 题",
+        "   由 tools/build_banks.py 从「原始题库」自动生成，请勿手工编辑。",
+        "   更新方式：修改「原始题库」中的 docx，再运行 python tools/build_banks.py",
+        "   " + "=" * 74 + " */",
+        "",
+        "",
+    ]
+
+    target = os.path.join(OUT_DIR, "all.js")
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(header + blocks))
+
+    for name, banks, total in report:
+        detail = "、".join(f"{b['title']} {sum(len(g['items']) for g in b['groups'])}题" for b in banks)
+        print(f"[OK] {name}  ({detail}，共 {total} 题)")
+    print(f"\n生成 banks/all.js：{total_all} 题" + (f"（合并时去掉 {dup_all} 道重复题）" if dup_all else ""))
+
+    if warnings:
+        print("\n[提示]")
+        for warning in warnings:
+            print("  -", warning)
+
+
+if __name__ == "__main__":
+    main()
