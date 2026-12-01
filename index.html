@@ -3824,24 +3824,6 @@ pre.code code { font-family: inherit; white-space: pre; }
     });
   });
 
-  /* 滑动切题 */
-  var swipe = { x: 0, y: 0, active: false };
-  els.qScroll.addEventListener('pointerdown', function (event) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (event.target.closest('input, textarea')) return;
-    swipe.x = event.clientX; swipe.y = event.clientY; swipe.active = true;
-  });
-  els.qScroll.addEventListener('pointerup', function (event) {
-    if (!swipe.active) return;
-    swipe.active = false;
-    var dx = event.clientX - swipe.x;
-    var dy = event.clientY - swipe.y;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < 52) {
-      if (dx < 0) goNext(); else goPrev();
-    }
-  });
-  els.qScroll.addEventListener('pointercancel', function () { swipe.active = false; });
-
   /* ---------------- 事件：结果 / 阅读 / 面板 ---------------- */
   els.resultInner.addEventListener('click', function (event) {
     var expand = event.target.closest('[data-act="expand-answer"]');
