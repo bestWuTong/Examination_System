@@ -656,14 +656,167 @@ code.inline-code {
 }
 
 .counter {
-  min-width: 56px;
-  text-align: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: var(--fill);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--label-3);
+  transition: background .18s var(--ease), transform .3s var(--spring);
 }
+
 .counter b { color: var(--label); font-weight: 600; }
 .counter i { font-style: normal; }
+.counter .ac-icon { flex: 0 0 auto; opacity: .6; }
+
+@media (hover: hover) {
+  .counter:hover { background: var(--fill-2); }
+  .counter:hover .ac-icon { opacity: .9; }
+}
+
+.counter:active { transform: scale(.94); }
+
+/* 答题卡 */
+.card-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 78;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.card-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .32);
+  opacity: 0;
+  transition: opacity .28s var(--ease);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.card-wrap.is-open .card-backdrop { opacity: 1; }
+
+.card-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100% - 24px));
+  max-height: min(76vh, 620px);
+  margin-bottom: calc(env(safe-area-inset-bottom) + 12px);
+  padding: 10px 16px 16px;
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(110%);
+  transition: transform .48s var(--ease-ios);
+}
+
+.card-wrap.is-open .card-panel { transform: none; }
+
+.card-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+}
+
+.card-head h3 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+
+.card-close {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  color: var(--label-3);
+}
+
+.card-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 10px 0 14px;
+  font-size: 12.5px;
+  color: var(--label-3);
+}
+
+.card-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.card-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  font-style: normal;
+}
+
+.card-legend .lg-ok { background: var(--green-bright); }
+.card-legend .lg-bad { background: var(--red-bright); }
+.card-legend .lg-todo { background: var(--fill-2); }
+
+.card-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-bottom: 2px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 9px;
+}
+
+.card-cell {
+  position: relative;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform .3s var(--spring), background .2s, color .2s;
+}
+
+.card-cell:active { transform: scale(.93); }
+
+.card-cell.is-ok {
+  background: var(--green-soft);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green-line);
+}
+
+.card-cell.is-bad {
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red-line);
+}
+
+.card-cell.is-current {
+  color: var(--label);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.card-cell.is-ok.is-current { color: var(--green); }
+.card-cell.is-bad.is-current { color: var(--red); }
+
+.card-foot {
+  margin-top: 14px;
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
 
 .q-scroll {
   flex: 1;
@@ -1068,7 +1221,7 @@ pre.code code { font-family: inherit; white-space: pre; }
 .ring .ring-track { stroke: var(--ring-track); }
 .ring .ring-bar {
   stroke: var(--accent);
-  transition: stroke-dashoffset 1.15s cubic-bezier(.22, .9, .24, 1);
+  transition: stroke-dashoffset .58s cubic-bezier(.22, .9, .24, 1);
 
 }
 
@@ -1728,7 +1881,15 @@ pre.code code { font-family: inherit; white-space: pre; }
       </svg>
     </button>
     <div class="progress"><i id="progressFill"></i></div>
-    <div class="counter" id="counter"></div>
+    <button class="counter" id="answerCardBtn" aria-label="打开答题卡" aria-expanded="false">
+      <span id="counter"></span>
+      <svg class="ac-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>
+      </svg>
+    </button>
   </div>
   <div class="q-scroll" id="qScroll">
     <div class="q-wrap"><div class="q-card no-anim" id="qCard"></div></div>
@@ -1790,6 +1951,24 @@ pre.code code { font-family: inherit; white-space: pre; }
     <div class="result-inner" id="resultInner"></div>
   </div>
 </section>
+
+<div class="card-wrap" id="cardWrap" hidden>
+  <div class="card-backdrop" id="cardBackdrop"></div>
+  <div class="card-panel" id="cardPanel" role="dialog" aria-modal="true" aria-label="答题卡">
+    <div class="grabber"></div>
+    <div class="card-head">
+      <h3>答题卡</h3>
+      <button class="icon-btn card-close" id="cardClose" aria-label="关闭答题卡">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="card-legend" id="cardLegend"></div>
+    <div class="card-body" id="cardBody"></div>
+    <div class="card-foot" id="cardFoot"></div>
+  </div>
+</div>
 
 <div class="sheet-wrap" id="sheetWrap" hidden>
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -2322,6 +2501,14 @@ pre.code code { font-family: inherit; white-space: pre; }
     sessionClose: $('#sessionClose'),
     progressFill: $('#progressFill'),
     counter: $('#counter'),
+    answerCardBtn: $('#answerCardBtn'),
+    cardWrap: $('#cardWrap'),
+    cardPanel: $('#cardPanel'),
+    cardBackdrop: $('#cardBackdrop'),
+    cardClose: $('#cardClose'),
+    cardLegend: $('#cardLegend'),
+    cardBody: $('#cardBody'),
+    cardFoot: $('#cardFoot'),
     qScroll: $('#qScroll'),
     qCard: $('#qCard'),
     prevBtn: $('#prevBtn'),
@@ -2637,6 +2824,7 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   function closeOverlay(node) {
     if (node.hidden) return;
+    if (node === els.session) closeAnswerCard();
     if (node === els.result && window.Confetti) window.Confetti.stop();
     node.classList.remove('is-open');
     lockCount = Math.max(0, lockCount - 1);
@@ -3242,7 +3430,7 @@ pre.code code { font-family: inherit; white-space: pre; }
       window.requestAnimationFrame(function () {
         window.setTimeout(function () {
           bar.style.strokeDashoffset = String(C * (1 - r.rate / 100));
-        }, 80);
+        }, 40);
       });
     }
     $$('[data-count]', els.resultInner).forEach(function (node) {
@@ -3257,7 +3445,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (r.total > 0 && r.correct === r.total && els.confetti && window.Confetti) {
       window.setTimeout(function () {
         if (!els.result.hidden) window.Confetti.fire(els.confetti);
-      }, 900);
+      }, 620);
     }
     els.result.scrollTop = 0;
     var scroll = $('.result-scroll', els.result);
@@ -3284,7 +3472,7 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   function countUp(node, target) {
     var start = performance.now();
-    var duration = 900;
+    var duration = 560;
     function tick(now) {
       var p = Math.min(1, (now - start) / duration);
       var eased = 1 - Math.pow(1 - p, 3);
@@ -3354,6 +3542,73 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   /* ---------------- 动作面板 ---------------- */
   var sheetActions = [];
+
+  /* ---------------- 答题卡 ---------------- */
+  function sessionStats(s) {
+    var ok = 0, bad = 0, todo = 0;
+    s.list.forEach(function (q) {
+      var ans = s.answers.get(q.uid);
+      if (!ans) { todo += 1; return; }
+      if (ans.correct) ok += 1; else bad += 1;
+    });
+    return { ok: ok, bad: bad, todo: todo, total: s.list.length };
+  }
+
+  function renderAnswerCard() {
+    var s = state.session;
+    if (!s) return;
+    var st = sessionStats(s);
+
+    els.cardLegend.innerHTML =
+      '<span><i class="lg-ok"></i>正确 ' + st.ok + '</span>' +
+      '<span><i class="lg-bad"></i>错误 ' + st.bad + '</span>' +
+      '<span><i class="lg-todo"></i>未做 ' + st.todo + '</span>';
+
+    els.cardBody.innerHTML = '<div class="card-grid">' +
+      s.list.map(function (q, i) {
+        var ans = s.answers.get(q.uid);
+        var cls = 'card-cell';
+        if (ans) cls += ans.correct ? ' is-ok' : ' is-bad';
+        if (i === s.index) cls += ' is-current';
+        return '<button class="' + cls + '" data-index="' + i + '" aria-label="第 ' + (i + 1) + ' 题">' + (i + 1) + '</button>';
+      }).join('') +
+    '</div>';
+
+    els.cardFoot.textContent = '已答 ' + (st.total - st.todo) + ' / ' + st.total;
+  }
+
+  function openAnswerCard() {
+    if (!state.session) return;
+    renderAnswerCard();
+    els.cardWrap.hidden = false;
+    void els.cardWrap.offsetWidth;
+    els.cardWrap.classList.add('is-open');
+    els.answerCardBtn.setAttribute('aria-expanded', 'true');
+
+    var current = $('.card-cell.is-current', els.cardBody);
+    if (current) {
+      var body = els.cardBody;
+      body.scrollTop = Math.max(0, current.offsetTop - body.clientHeight / 2 + current.offsetHeight / 2);
+    }
+  }
+
+  function closeAnswerCard() {
+    if (els.cardWrap.hidden) return;
+    els.cardWrap.classList.remove('is-open');
+    els.answerCardBtn.setAttribute('aria-expanded', 'false');
+    window.setTimeout(function () {
+      if (!els.cardWrap.classList.contains('is-open')) els.cardWrap.hidden = true;
+    }, 460);
+  }
+
+  function jumpToQuestion(index) {
+    var s = state.session;
+    if (!s || index < 0 || index >= s.list.length) return;
+    var dir = index > s.index ? 1 : (index < s.index ? -1 : 0);
+    s.index = index;
+    closeAnswerCard();
+    renderQuestion(dir ? { enter: dir } : undefined);
+  }
 
   function showSheet(options) {
     sheetActions = options.actions || [];
@@ -3538,6 +3793,20 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   els.prevBtn.addEventListener('click', goPrev);
 
+  els.answerCardBtn.addEventListener('click', function () {
+    if (els.cardWrap.hidden) openAnswerCard();
+    else closeAnswerCard();
+  });
+
+  els.cardBackdrop.addEventListener('click', closeAnswerCard);
+  els.cardClose.addEventListener('click', closeAnswerCard);
+
+  els.cardBody.addEventListener('click', function (event) {
+    var cell = event.target.closest('.card-cell');
+    if (!cell) return;
+    jumpToQuestion(Number(cell.dataset.index));
+  });
+
   els.sessionClose.addEventListener('click', function () {
     if (!state.session) { closeOverlay(els.session); return; }
     var answered = state.session.answers.size;
@@ -3680,6 +3949,7 @@ pre.code code { font-family: inherit; white-space: pre; }
   /* ---------------- 键盘 ---------------- */
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
+      if (!els.cardWrap.hidden) { closeAnswerCard(); return; }
       if (!els.sheetWrap.hidden) { hideSheet(); return; }
       if (!els.result.hidden && els.result.classList.contains('is-open')) { closeAll(); return; }
       if (!els.session.hidden && els.session.classList.contains('is-open')) { els.sessionClose.click(); return; }
@@ -3689,6 +3959,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     }
 
     if (els.session.hidden || !els.session.classList.contains('is-open')) return;
+    if (!els.cardWrap.hidden) return;
     if (!els.result.hidden) return;
 
     var active = document.activeElement;
