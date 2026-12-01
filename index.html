@@ -3028,7 +3028,8 @@ pre.code code { font-family: inherit; white-space: pre; }
         input.addEventListener('keydown', function (event) {
           if (event.key === 'Enter') {
             event.preventDefault();
-            if (!els.primaryBtn.disabled) submitCurrent();
+            /* 空格子回车不判分也不跳过，避免误触 */
+            if (els.primaryBtn.dataset.action === 'submit' && !els.primaryBtn.disabled) submitCurrent();
           }
         });
       });
@@ -3105,13 +3106,15 @@ pre.code code { font-family: inherit; white-space: pre; }
       action = 'next';
     } else if (q.type === 'multi') {
       var picked = s.pending.get(q.uid);
-      label = '确认';
-      action = 'submit';
-      disabled = !picked || picked.size === 0;
+      var chose = !!(picked && picked.size);
+      label = chose ? '确认' : '跳过';
+      action = chose ? 'submit' : 'next';
+      quiet = !chose;
     } else if (q.type === 'blank') {
-      label = '确认';
-      action = 'submit';
-      disabled = readBlanks().every(function (v) { return !String(v).trim(); });
+      var filled = readBlanks().some(function (v) { return String(v).trim(); });
+      label = filled ? '确认' : '跳过';
+      action = filled ? 'submit' : 'next';
+      quiet = !filled;
     } else if (q.type === 'short') {
       if (s.revealed[q.uid]) { label = isLast ? '完成' : '下一题'; action = 'next'; }
       else { label = '查看答案'; action = 'reveal'; }
@@ -3974,7 +3977,10 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (event.key === 'Enter') {
       if (typing) return;
       event.preventDefault();
-      if (!els.primaryBtn.disabled) els.primaryBtn.click();
+      /* 多选 / 填空未作答时按钮是「跳过」，回车不做任何事，避免误跳过 */
+      var notReady = els.primaryBtn.dataset.action !== 'submit'
+        && (q.type === 'multi' || q.type === 'blank');
+      if (!notReady && !els.primaryBtn.disabled) els.primaryBtn.click();
       return;
     }
 
