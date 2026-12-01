@@ -326,6 +326,26 @@ def dump_array(value):
 TYPE_ORDER = ["single", "judge", "multi", "blank", "short"]
 
 
+def answer_key(item):
+    """把答案归一成可比较的字符串。
+
+    不同试卷的选项顺序可能不同，同一道题的答案字母会变（C 选项在这张卷、
+    A 选项在另一张卷），所以选择题按「正确选项的文字」比较，而不是字母。
+    """
+    answer = item.get("a")
+    options = item.get("o")
+    if isinstance(answer, str) and isinstance(options, list) and options:
+        picked = []
+        for char in answer:
+            index = ord(char.upper()) - 65
+            if 0 <= index < len(options):
+                picked.append(re.sub(r"\s+", "", str(options[index])))
+        if picked:
+            return "|".join(sorted(picked))
+    return json.dumps(answer, ensure_ascii=False, sort_keys=True)
+
+
+
 def merge_groups(groups, warnings, source):
     """把一份或多份试卷里的题目按题型合并，完全重复的题只留一份。"""
     merged = {}
@@ -340,7 +360,7 @@ def merge_groups(groups, warnings, source):
 
         for item in group["items"]:
             norm_q = re.sub(r"\s+", "", item["q"])
-            answer = json.dumps(item["a"], ensure_ascii=False, sort_keys=True)
+            answer = answer_key(item)
             signature = norm_q + "||" + answer
 
             if signature in slot["seen"]:

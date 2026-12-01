@@ -1,12 +1,12 @@
 /* ==========================================================================
-   题库数据 · 1 个科目 / 5 个题库 / 71 题
+   题库数据 · 1 个科目 / 5 个题库 / 101 题
    由 tools/build_banks.py 从「原始题库」自动生成，请勿手工编辑。
    更新方式：修改「原始题库」中的 docx，再运行 python tools/build_banks.py
    ========================================================================== */
 
 
 /* ------------------------------------------------------------------------
-   Web 系统开发与设计 · 5 个题库 · 71 题
+   Web 系统开发与设计 · 5 个题库 · 101 题
    ------------------------------------------------------------------------ */
 
 ExamLibrary.add({
@@ -14,11 +14,11 @@ ExamLibrary.add({
   title: "Web 系统开发与设计",
   banks: [
     {
-      id: "web-single", title: "单选题", count: 20,
+      id: "web-single", title: "单选题", count: 28,
       groups: [
         {
           id: "web-single", type: "single",
-          title: "单选题", count: 20,
+          title: "单选题", count: 28,
           items: [
             { q: "在Servlet中，处理HTTP GET请求的方法是", o: ["doPut()", "doGet()", "doDelete()", "doPost()"], a: "B" },
             {
@@ -52,16 +52,28 @@ ExamLibrary.add({
             { q: "以下哪个是Spring Boot中用于定义RESTful接口的注解", o: ["@Service", "@RestController", "@Controller", "@Repository"], a: "B" },
             { q: "在Spring Boot中，配置数据库连接信息的文件通常是", o: ["application.yml", "pom.xml", "logback.xml", "web.xml"], a: "A" },
             { q: "Spring中，@Transactional 注解用于", o: ["声明事务", "配置数据源", "映射请求", "依赖注入"], a: "A" },
+            { q: "在Web应用中，Filter的主要作用是什么？", o: ["管理数据库连接", "实现业务逻辑", "处理用户请求和响应", "拦截请求并进行预处理或后处理"], a: "D" },
+            { q: "以下哪个作用域的数据可以被同一会话中的多个请求共享", o: ["pageContext", "session", "request", "application"], a: "B" },
+            { q: "以下哪种会话技术是在服务器端保存用户状态信息的？", o: ["Cookie", "隐藏表单域", "Session", "URL重写"], a: "C" },
+            { q: "Spring中，@Component注解的作用是", o: ["配置数据库连接", "映射HTTP请求", "声明事务", "声明一个Spring管理的Bean"], a: "D" },
+            { q: "Servlet的 init() 方法在什么时候被调用", o: ["Servlet第一次被加载时", "容器关闭时", "每次请求到达时", "从不调用"], a: "A" },
+            { q: "在JSP中，用于循环遍历集合的JSTL标签是", o: ["<c:choose>", "<c:forEach>", "<c:if>", "<c:set>"], a: "B" },
+            { q: "在MyBatis中，<select>标签中 resultType 属性的作用是", o: ["指定返回值类型", "指定数据库驱动", "指定传入参数类型", "指定SQL类型"], a: "A" },
+            {
+              q: "Spring Boot中，以下哪个注解用于开启自动配置",
+              o: ["@EnableAutoConfiguration", "@EnableTransactionManagement", "@EnableScheduling", "@EnableWebMvc"],
+              a: "A",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-judge", title: "判断题", count: 20,
+      id: "web-judge", title: "判断题", count: 27,
       groups: [
         {
           id: "web-judge", type: "judge",
-          title: "判断题", count: 20,
+          title: "判断题", count: 27,
           items: [
             { q: "请求转发（forward）会导致浏览器的地址栏URL发生变化。", a: false },
             { q: "数据库连接池可以提高数据库访问效率。", a: true },
@@ -83,16 +95,23 @@ ExamLibrary.add({
             { q: "Spring的依赖注入（DI）可以降低类之间的耦合度。", a: true },
             { q: "在Web开发中，会话（Session）是存储在客户端的。", a: false },
             { q: "@GetMapping 是 @RequestMapping(method = RequestMethod.GET) 的简写。", a: true },
+            { q: "application作用域的数据在同一会话中共享。", a: false },
+            { q: "Spring Boot的静态资源默认支持从 classpath:/static/ 目录加载。", a: true },
+            { q: "Servlet的 destroy() 方法在容器正常关闭时被调用。", a: true },
+            { q: "Spring MVC中 @ResponseBody 可以返回JSON数据。", a: true },
+            { q: "在JSP中，使用 <%! %> 可以编写java代码。", a: true },
+            { q: "在MyBatis中，${} 可以防止SQL注入攻击。", a: false },
+            { q: "在 application.yml 中，可以通过 server.port 修改启动端口。", a: true },
           ]
         },
       ]
     },
     {
-      id: "web-multi", title: "多选题", count: 10,
+      id: "web-multi", title: "多选题", count: 13,
       groups: [
         {
           id: "web-multi", type: "multi",
-          title: "多选题", count: 10,
+          title: "多选题", count: 13,
           items: [
             {
               q: "以下关于Spring Boot多环境配置的说法，正确的有",
@@ -140,16 +159,27 @@ ExamLibrary.add({
               o: ["Spring Boot项目可以直接通过 java -jar 运行", "Spring Boot内嵌Tomcat容器", "Spring Boot可以简化XML配置", "Spring Boot必须部署到外置Tomcat"],
               a: "ABC",
             },
+            {
+              q: "关于JSP的四大作用域，以下说法正确的有",
+              o: ["application作用范围仅当前会话有效", "pageContext作用范围最小，仅当前页面有效", "session作用范围是一个用户会话", "request作用范围是一次请求（含转发）"],
+              a: "BCD",
+            },
+            {
+              q: "以下关于 HttpServletRequest 对象的说法，正确的有",
+              o: ["getRequestDispatcher() 用于获取请求转发器", "getParameter() 用于获取请求参数", "setAttribute() 用于存储请求级数据", "getSession() 用于获取当前会话"],
+              a: "ABCD",
+            },
+            { q: "以下属于Spring常用注解的有", o: ["@Autowired", "@Component", "@Controller", "@Service"], a: "ABCD" },
           ]
         },
       ]
     },
     {
-      id: "web-blank", title: "填空题", count: 7,
+      id: "web-blank", title: "填空题", count: 12,
       groups: [
         {
           id: "web-blank", type: "blank",
-          title: "填空题", count: 7,
+          title: "填空题", count: 12,
           items: [
             { q: "在Spring MVC中，包含视图和模型（Model）的对象是______。", a: [["ModelAndView"]] },
             { q: "Servlet的doPost()方法中，获取请求参数的代码是 request.______(\"username\")。", a: [["getParameter"]] },
@@ -158,16 +188,24 @@ ExamLibrary.add({
             { q: "MyBatis的Mapper XML文件中，<select>标签的 id 属性必须与Mapper接口中的______名一致。", a: [["方法"]] },
             { q: "在Spring MVC中，将Controller方法返回值直接写入HTTP响应体的注解是 @______。", a: [["ResponseBody"]] },
             { q: "在Spring MVC中，Model 对象用于在Controller和______之间传递数据。", a: [["视图（View）", "视图", "View"]] },
+            {
+              q: "在Servlet中，通过______对象的getSession()方法可以获取或创建Session对象。",
+              a: [["HttpServletRequest（request）", "HttpServletRequest", "request"]],
+            },
+            { q: "MyBatis的Mapper接口中，方法名必须与XML中的______属性一致。", a: [["id"]] },
+            { q: "Servlet中，HttpServletResponse 对象的 sendRedirect() 方法用于实现______（填转发/重定向）。", a: [["重定向"]] },
+            { q: "JSTL中，<c:if> 标签的______属性用于指定判断条件。", a: [["test"]] },
+            { q: "在Spring MVC中，使用 @______ 注解可以将Model中的数据自动填充到方法参数中。", a: [["ModelAttribute"]] },
           ]
         },
       ]
     },
     {
-      id: "web-short", title: "简答题", count: 14,
+      id: "web-short", title: "简答题", count: 21,
       groups: [
         {
           id: "web-short", type: "short",
-          title: "简答题", count: 14,
+          title: "简答题", count: 21,
           items: [
             {
               q: "简述转发（forward）和重定向（sendRedirect）的两个主要区别。",
@@ -224,6 +262,34 @@ ExamLibrary.add({
             {
               q: "编写一个用户登录的Servlet（LoginServlet），要求：1. 使用 @WebServlet(\"/login\") 注解配置映射路径；2. 在 doPost() 方法中接收 username 和 password 参数；3. 校验用户名是否为 \"admin\"、密码是否为 \"123\"；4. 验证成功时，将用户名存入 session，并重定向到 /welcome.jsp；5. 验证失败时，通过请求转发到 /login.jsp，并携带错误信息“用户名或密码错误”。",
               a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport javax.servlet.http.HttpSession;\nimport java.io.IOException;\n\n@WebServlet(\"/login\")\npublic class LoginServlet extends HttpServlet {\n    @Override\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        request.setCharacterEncoding(\"utf-8\");\n        String username = request.getParameter(\"username\");\n        String password = request.getParameter(\"password\");\n        if (\"admin\".equals(username) && \"123\".equals(password)) {\n            HttpSession session = request.getSession();\n            session.setAttribute(\"username\", username);\n            response.sendRedirect(\"/welcome.jsp\");\n        } else {\n            request.setAttribute(\"msg\", \"用户名或密码错误\");\n            request.getRequestDispatcher(\"/login.jsp\").forward(request, response);\n        }\n    }\n}\n```",
+            },
+            {
+              q: "简述MyBatis中Mapper接口开发的基本步骤（至少3步）。",
+              a: "① 编写 Mapper 接口（如 UserMapper），定义数据访问方法，方法名与 XML 中 SQL 语句的 id 对应。\n② 编写对应的 Mapper XML 映射文件，namespace 绑定接口全限定名，配置 SQL 语句（select/insert/update/delete）。\n③ 在配置中扫描 Mapper 接口与 XML（如 @MapperScan 或 mybatis.mapper-locations）。\n④ 业务层通过 @Autowired 注入 Mapper 接口，由 MyBatis 生成代理对象执行 SQL。",
+            },
+            {
+              q: "编写一个Servlet（LogoutServlet），实现用户退出登录功能。要求：1. 使用 @WebServlet(\"/logout\") 注解；2. 在 doGet() 方法中获取当前 session；3. 如果 session 不为空，调用 invalidate() 方法销毁 session；4. 重定向到登录页面 /login.jsp。",
+              a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport javax.servlet.http.HttpSession;\nimport java.io.IOException;\n\n@WebServlet(\"/logout\")\npublic class LogoutServlet extends HttpServlet {\n    @Override\n    protected void doGet(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        HttpSession session = request.getSession(false);\n        if (session != null) {\n            session.invalidate();\n        }\n        response.sendRedirect(\"/login.jsp\");\n    }\n}\n```",
+            },
+            {
+              q: "请写出Spring Boot中 application.yml 配置文件的3个常见配置项及其作用。",
+              a: "① server.port：配置内嵌 Web 容器的启动端口，如 server.port: 8080。\n② spring.datasource：配置数据库连接信息（url、username、password、driver-class-name）。\n③ spring.profiles.active：激活指定的环境配置（如 dev / prod）。",
+            },
+            {
+              q: "简述Spring IoC（控制反转）的核心思想，并说明 @Autowired 的作用。",
+              a: "IoC（控制反转）：对象的创建、依赖和生命周期不再由程序主动 new 管理，而是反转交给 Spring 容器统一管理；容器负责创建 Bean 并注入到需要的地方，从而降低类之间的耦合度。\n@Autowired：用于自动完成依赖注入，按类型从 Spring 容器中匹配并注入对应的 Bean。",
+            },
+            {
+              q: "基于Spring + MyBatis，实现一个“删除用户”的DAO层方法。要求：1. 写出 UserMapper.xml 中 <delete> 标签的配置；2. 写出对应的Mapper接口方法声明；3. 说明该接口方法在Service层如何被调用。",
+              a: "（1）UserMapper.xml 配置：\n```\n<delete id=\"deleteUserById\" parameterType=\"Integer\">\n    delete from user where id = #{id}\n</delete>\n```\n（2）Mapper 接口方法声明：\n```\nint deleteUserById(Integer id);\n```\n（3）Service 层调用：在 Service 类中通过 @Autowired 注入 UserMapper，方法内调用 mapper.deleteUserById(id) 执行删除，返回受影响行数。\n```\n@Service\npublic class UserServiceImpl implements UserService {\n    @Autowired\n    private UserMapper userMapper;\n\n    @Override\n    public int deleteUser(Integer id) {\n        return userMapper.deleteUserById(id);\n    }\n}\n```",
+            },
+            {
+              q: "简述什么是MVC设计模式。",
+              a: "MVC（Model-View-Controller）是一种分层设计模式，将应用分为三层：Model（模型）封装业务数据与业务逻辑；View（视图）负责数据展示与页面渲染；Controller（控制器）接收请求、调用模型处理业务、选择视图返回结果。三层职责分离，便于维护、扩展和分工协作。",
+            },
+            {
+              q: "简述Servlet中forward与redirect的区别。",
+              a: "① 本质与请求次数：forward 是服务器内部转发，只产生 1 次请求，浏览器地址栏 URL 不变；redirect（sendRedirect）是重定向，浏览器发起新请求，共 2 次请求，地址栏 URL 改变。\n② 数据传递：forward 可通过 request 域传递数据；redirect 无法使用 request 传递数据（可借助 session 或 URL 带参）。\n③ 行为方向：forward 由服务器内部完成跳转；redirect 由服务器通知浏览器重新发起请求。",
             },
           ]
         },
