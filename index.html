@@ -1253,6 +1253,11 @@ pre.code code { font-family: inherit; white-space: pre; }
   .mistakes-entry:hover { background: var(--fill); }
 }
 
+.mistakes-entry.is-empty .me-icon {
+  background: var(--fill);
+  color: var(--label-3);
+}
+
 .me-icon {
   display: grid;
   place-items: center;
@@ -1387,7 +1392,17 @@ pre.code code { font-family: inherit; white-space: pre; }
   font-weight: 600;
 }
 
-.mistakes-empty { padding: 60px 24px; text-align: center; }
+.mistakes-scroll.is-empty .mistakes-inner {
+  display: flex;
+  min-height: 100%;
+}
+
+.mistakes-scroll.is-empty .mistakes-empty {
+  width: 100%;
+  margin: auto;
+}
+
+.mistakes-empty { padding: 52px 24px; text-align: center; }
 .mistakes-empty b { display: block; margin-bottom: 8px; font-size: 16px; color: var(--label-2); }
 .mistakes-empty span { font-size: 13.5px; line-height: 1.7; color: var(--label-3); }
 
@@ -2450,15 +2465,12 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   function renderMistakeEntry() {
     if (!els.mistakeEntry) return;
-    if (!mistakes.length) {
-      els.mistakeEntry.innerHTML = '';
-      return;
-    }
+    var count = mistakes.length;
     els.mistakeEntry.innerHTML =
-      '<button class="mistakes-entry" data-act="open-mistakes">' +
+      '<button class="mistakes-entry' + (count ? '' : ' is-empty') + '" data-act="open-mistakes">' +
         '<span class="me-icon">' + ICON.bookmark + '</span>' +
         '<span class="me-title">错题集</span>' +
-        '<span class="me-count">' + mistakes.length + '</span>' +
+        (count ? '<span class="me-count">' + count + '</span>' : '') +
         '<span class="me-chev">' + ICON.chevronRight + '</span>' +
       '</button>';
   }
@@ -2518,6 +2530,8 @@ pre.code code { font-family: inherit; white-space: pre; }
     var tree = mistakeTree();
     var total = tree.reduce(function (n, subject) { return n + subject.total; }, 0);
     els.mistakesMeta.textContent = total ? total + ' 题' : '';
+    els.mistakesScroll.classList.toggle('is-empty', !total);
+    els.mistakesScroll.classList.toggle('is-empty', !total);
 
     if (!total) {
       els.mistakesBody.innerHTML = '<div class="card mistakes-empty">' +

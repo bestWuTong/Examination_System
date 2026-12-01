@@ -187,11 +187,8 @@ ExamLibrary.add({
             { q: "在Servlet中，doGet()方法的两个参数类型分别是____和____。", a: [["HttpServletRequest"], ["HttpServletResponse"]] },
             { q: "MyBatis的Mapper XML文件中，<select>标签的 id 属性必须与Mapper接口中的______名一致。", a: [["方法"]] },
             { q: "在Spring MVC中，将Controller方法返回值直接写入HTTP响应体的注解是 @______。", a: [["ResponseBody"]] },
-            { q: "在Spring MVC中，Model 对象用于在Controller和______之间传递数据。", a: [["视图（View）", "视图", "View"]] },
-            {
-              q: "在Servlet中，通过______对象的getSession()方法可以获取或创建Session对象。",
-              a: [["HttpServletRequest（request）", "HttpServletRequest", "request"]],
-            },
+            { q: "在Spring MVC中，Model 对象用于在Controller和______之间传递数据。", a: [["View"]] },
+            { q: "在Servlet中，通过______对象的getSession()方法可以获取或创建Session对象。", a: [["HttpServletRequest"]] },
             { q: "MyBatis的Mapper接口中，方法名必须与XML中的______属性一致。", a: [["id"]] },
             { q: "Servlet中，HttpServletResponse 对象的 sendRedirect() 方法用于实现______（填转发/重定向）。", a: [["重定向"]] },
             { q: "JSTL中，<c:if> 标签的______属性用于指定判断条件。", a: [["test"]] },
