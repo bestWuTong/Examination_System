@@ -604,11 +604,15 @@ code.inline-code {
   will-change: transform, opacity;
 }
 
-.session, .reader {
+.session, .reader, .mistakes {
   transform: translateX(100%);
   transition: transform .56s var(--ease-ios);
 }
-.session.is-open, .reader.is-open { transform: none; }
+.session.is-open, .reader.is-open, .mistakes.is-open { transform: none; }
+
+.mistakes { z-index: 44; }
+.reader { z-index: 45; }
+.session { z-index: 50; }
 
 .result {
   z-index: 60;
@@ -1209,10 +1213,118 @@ pre.code code { font-family: inherit; white-space: pre; }
 .ri-answer.is-open::after { opacity: 0; }
 .ri-answer pre.code { background: var(--card); font-size: 12px; }
 
+/* 首页：错题集入口 */
+.mistakes-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 .5px var(--card-edge);
+  text-align: left;
+  transition: background .18s var(--ease);
+}
+
+@media (hover: hover) {
+  .mistakes-entry:hover { background: var(--fill); }
+}
+
+.me-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--red-soft);
+  color: var(--red);
+  flex: 0 0 auto;
+}
+
+.me-title { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+
+.me-count {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.me-chev { margin-left: auto; display: grid; place-items: center; color: var(--label-3); }
+
+/* 错题集 */
+.review-start { width: 100%; margin: 4px 0 24px; }
+
+.wk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.wk-row + .wk-row { border-top: .5px solid var(--sep); }
+
+.wk-main { flex: 1; min-width: 0; }
+
+.wk-q {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--label);
+  word-break: break-word;
+}
+
+.wk-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.wk-del {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label-3);
+  transition: background .2s, color .2s, transform .3s var(--spring);
+}
+
+.wk-del:hover { background: var(--red-soft); color: var(--red); }
+.wk-del:active { transform: scale(.9); }
+
+.clear-mistakes {
+  display: block;
+  width: 100%;
+  margin: 26px 0 10px;
+  padding: 15px;
+  border-radius: var(--r-md);
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mistakes-empty { padding: 60px 24px; text-align: center; }
+.mistakes-empty b { display: block; margin-bottom: 8px; font-size: 16px; color: var(--label-2); }
+.mistakes-empty span { font-size: 13.5px; line-height: 1.7; color: var(--label-3); }
+
 /* ============================================================
    4. 阅读
    ============================================================ */
-.reader-bar {
+.reader-bar,
+.mistakes-bar {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1243,7 +1355,8 @@ pre.code code { font-family: inherit; white-space: pre; }
 }
 .pill:active { transform: scale(.94); }
 
-.reader-scroll {
+.reader-scroll,
+.mistakes-scroll {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1252,7 +1365,8 @@ pre.code code { font-family: inherit; white-space: pre; }
   min-height: 0;
 }
 
-.reader-inner { width: min(720px, 100%); margin: 0 auto; }
+.reader-inner,
+.mistakes-inner { width: min(720px, 100%); margin: 0 auto; }
 
 .r-sec { margin-top: 22px; }
 .r-sec:first-child { margin-top: 6px; }
@@ -1411,8 +1525,8 @@ pre.code code { font-family: inherit; white-space: pre; }
    6. 适配 & 可访问
    ============================================================ */
 @media (max-width: 430px) {
-  .home-body, .q-scroll, .reader-scroll, .result-scroll { padding-left: 16px; padding-right: 16px; }
-  .topbar-inner, .session-bar, .session-foot, .reader-bar, .result-top { padding-left: 16px; padding-right: 16px; }
+  .home-body, .q-scroll, .reader-scroll, .mistakes-scroll, .result-scroll { padding-left: 16px; padding-right: 16px; }
+  .topbar-inner, .session-bar, .session-foot, .reader-bar, .mistakes-bar, .result-top { padding-left: 16px; padding-right: 16px; }
   .q-card { padding: 22px 18px 20px; border-radius: 26px; }
   .opt { padding: 14px 16px 14px 13px; gap: 11px; }
   .opt-text { font-size: 15.5px; }
@@ -1473,7 +1587,10 @@ pre.code code { font-family: inherit; white-space: pre; }
     </div>
   </header>
 
-  <main class="home-body" id="library"></main>
+  <main class="home-body">
+    <div id="mistakeEntry"></div>
+    <div id="library"></div>
+  </main>
 </div>
 
 <section class="overlay session" id="session" hidden aria-label="答题">
@@ -1514,6 +1631,23 @@ pre.code code { font-family: inherit; white-space: pre; }
   </div>
   <div class="reader-scroll" id="readerScroll">
     <div class="reader-inner" id="readerBody"></div>
+  </div>
+</section>
+
+<section class="overlay mistakes" id="mistakes" hidden aria-label="错题集">
+  <div class="mistakes-bar">
+    <button class="icon-btn" id="mistakesClose" aria-label="关闭错题集">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+    <div class="reader-titles">
+      <h1>错题集</h1>
+      <p id="mistakesMeta"></p>
+    </div>
+  </div>
+  <div class="mistakes-scroll" id="mistakesScroll">
+    <div class="mistakes-inner" id="mistakesBody"></div>
   </div>
 </section>
 
@@ -1574,6 +1708,16 @@ pre.code code { font-family: inherit; white-space: pre; }
     return a.every(function (v) { return b.indexOf(v) > -1; });
   }
 
+  function hashText(text) {
+    var value = String(text || '').replace(/\s+/g, '');
+    var hash = 2166136261;
+    for (var i = 0; i < value.length; i += 1) {
+      hash ^= value.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(36);
+  }
+
   function haptic(pattern) {
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
   }
@@ -1596,7 +1740,8 @@ pre.code code { font-family: inherit; white-space: pre; }
     chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8.5L12 15l6.5-6.5"/></svg>',
     chevronRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>',
     checkSmall: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>',
-    xmarkSmall: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    xmarkSmall: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    bookmark: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6.6 3.8h10.8a.9.9 0 0 1 .9.9v15.5l-6.3-3.9-6.3 3.9V4.7a.9.9 0 0 1 .9-.9Z"/></svg>'
   };
 
   /* ---------------- 偏好 ---------------- */
@@ -1693,6 +1838,7 @@ pre.code code { font-family: inherit; white-space: pre; }
           var copy = {};
           for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k)) copy[k] = item[k];
           copy.uid = bankId + '/' + (group.type || gi) + '/' + ii;
+          copy.k = bankId + '|' + (group.type || gi) + '|' + hashText(copy.q);
           return copy;
         });
         count += items.length;
@@ -1720,6 +1866,17 @@ pre.code code { font-family: inherit; white-space: pre; }
     };
   }).filter(function (s) { return s.banks.length; });
 
+  var QUESTION_INDEX = new Map();
+  LIBRARY.forEach(function (subject) {
+    subject.banks.forEach(function (bank) {
+      bank.groups.forEach(function (group) {
+        group.items.forEach(function (item) {
+          QUESTION_INDEX.set(item.k, { item: item, group: group, bank: bank });
+        });
+      });
+    });
+  });
+
   /* ---------------- 状态 ---------------- */
   var state = {
     mode: prefs.mode === 'read' ? 'read' : 'practice',
@@ -1732,11 +1889,75 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   LIBRARY.forEach(function (s) { state.openSubjects[s.key] = true; });
 
+  /* ---------------- 错题集 ---------------- */
+  var MISTAKE_KEY = 'exam.mistakes.v1';
+  var TYPE_ORDER_UI = ['single', 'judge', 'multi', 'blank', 'short'];
+  var mistakes = [];
+
+  function loadMistakes() {
+    if (!QUESTION_INDEX.size) return [];
+    try {
+      var raw = JSON.parse(localStorage.getItem(MISTAKE_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(function (rec) {
+        return rec && typeof rec.k === 'string' && QUESTION_INDEX.has(rec.k);
+      }).map(function (rec) {
+        return {
+          k: rec.k,
+          wrong: Math.max(1, Number(rec.wrong) || 1),
+          right: Math.max(0, Number(rec.right) || 0),
+          last: Number(rec.last) || Date.now()
+        };
+      });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveMistakes() {
+    try { localStorage.setItem(MISTAKE_KEY, JSON.stringify(mistakes)); } catch (e) {}
+  }
+
+  function findMistake(key) {
+    for (var i = 0; i < mistakes.length; i += 1) {
+      if (mistakes[i].k === key) return mistakes[i];
+    }
+    return null;
+  }
+
+  function recordWrong(question) {
+    if (!question || !question.k) return;
+    var rec = findMistake(question.k);
+    if (rec) {
+      rec.wrong += 1;
+      rec.last = Date.now();
+    } else {
+      mistakes.push({ k: question.k, wrong: 1, right: 0, last: Date.now() });
+    }
+    saveMistakes();
+    renderMistakeEntry();
+  }
+
+  function recordRight(question) {
+    if (!question || !question.k) return;
+    var rec = findMistake(question.k);
+    if (!rec) return;
+    rec.right += 1;
+    rec.last = Date.now();
+    saveMistakes();
+  }
+
   var els = {
     home: $('#home'),
     topbar: $('#topbar'),
     subtitle: $('#subtitle'),
     library: $('#library'),
+    mistakeEntry: $('#mistakeEntry'),
+    mistakes: $('#mistakes'),
+    mistakesClose: $('#mistakesClose'),
+    mistakesMeta: $('#mistakesMeta'),
+    mistakesScroll: $('#mistakesScroll'),
+    mistakesBody: $('#mistakesBody'),
     modeSeg: $('#modeSeg'),
     themeBtn: $('#themeBtn'),
     session: $('#session'),
@@ -1905,6 +2126,101 @@ pre.code code { font-family: inherit; white-space: pre; }
     return null;
   }
 
+  /* ---------------- 错题集渲染 ---------------- */
+  function dateLabel(ts) {
+    var date = new Date(ts);
+    var now = new Date();
+    if (date.toDateString() === now.toDateString()) return '今天';
+    return (date.getMonth() + 1) + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  function renderMistakeEntry() {
+    if (!els.mistakeEntry) return;
+    if (!mistakes.length) {
+      els.mistakeEntry.innerHTML = '';
+      return;
+    }
+    els.mistakeEntry.innerHTML =
+      '<button class="mistakes-entry" data-act="open-mistakes">' +
+        '<span class="me-icon">' + ICON.bookmark + '</span>' +
+        '<span class="me-title">错题集</span>' +
+        '<span class="me-count">' + mistakes.length + '</span>' +
+        '<span class="me-chev">' + ICON.chevronRight + '</span>' +
+      '</button>';
+  }
+
+  function mistakeGroups() {
+    var map = new Map();
+    var groups = [];
+    mistakes.forEach(function (rec) {
+      var hit = QUESTION_INDEX.get(rec.k);
+      if (!hit) return;
+      var group = map.get(hit.group.id);
+      if (!group) {
+        group = { id: hit.group.id, type: hit.group.type, title: hit.group.title, rows: [] };
+        map.set(hit.group.id, group);
+        groups.push(group);
+      }
+      group.rows.push({ rec: rec, item: hit.item, group: hit.group });
+    });
+    groups.sort(function (a, b) {
+      return TYPE_ORDER_UI.indexOf(a.type) - TYPE_ORDER_UI.indexOf(b.type);
+    });
+    return groups;
+  }
+
+  function mistakeRow(row) {
+    var rec = row.rec;
+    return '<div class="wk-row">' +
+      '<div class="wk-main">' +
+        '<div class="wk-q">' + inline(row.item.q) + '</div>' +
+        '<div class="wk-meta">错 ' + rec.wrong + ' 次' +
+          (rec.right ? ' · 对 ' + rec.right + ' 次' : '') +
+          ' · ' + dateLabel(rec.last) + '</div>' +
+      '</div>' +
+      '<button class="wk-del" data-act="remove-mistake" data-key="' + esc(rec.k) + '" aria-label="移出错题集">' +
+        ICON.xmarkSmall +
+      '</button>' +
+    '</div>';
+  }
+
+  function renderMistakes() {
+    var groups = mistakeGroups();
+    var total = groups.reduce(function (n, group) { return n + group.rows.length; }, 0);
+    els.mistakesMeta.textContent = total ? total + ' 题' : '';
+
+    if (!total) {
+      els.mistakesBody.innerHTML = '<div class="card mistakes-empty">' +
+        '<b>错题集是空的</b><span>答题时答错的题会自动收进来</span></div>';
+      return;
+    }
+
+    els.mistakesBody.innerHTML =
+      '<button class="btn-primary review-start" data-act="start-review">开始复习 · ' + total + ' 题</button>' +
+      groups.map(function (group) {
+        return '<section class="r-sec">' +
+          '<h2 class="r-sec-title"><span>' + esc(group.title) + '</span><i>' + group.rows.length + '</i></h2>' +
+          '<div class="card">' + group.rows.map(mistakeRow).join('') + '</div>' +
+        '</section>';
+      }).join('') +
+      '<button class="clear-mistakes" data-act="clear-mistakes">清空错题集</button>';
+  }
+
+  function startReview() {
+    var groups = mistakeGroups();
+    var pool = [];
+    var list = groups.map(function (group) {
+      var items = group.rows.map(function (row) {
+        pool.push({ item: row.item, group: row.group });
+        return row.item;
+      });
+      return { id: group.id, type: group.type, title: group.title, items: items };
+    });
+    if (!pool.length) { toast('错题集是空的'); return; }
+    var bank = { id: '__wrong__', title: '错题集', groups: list, count: pool.length };
+    startSession(bank, null, { pool: pool, label: '错题复习' });
+  }
+
   /* ---------------- 遮罩层 ---------------- */
   var lockCount = 0;
 
@@ -1915,7 +2231,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     node.classList.add('is-open');
     lockCount += 1;
     document.body.classList.add('locked');
-    if (node === els.session || node === els.reader) els.home.classList.add('is-pushed');
+    if (node === els.session || node === els.reader || node === els.mistakes) els.home.classList.add('is-pushed');
   }
 
   function closeOverlay(node) {
@@ -1923,7 +2239,8 @@ pre.code code { font-family: inherit; white-space: pre; }
     node.classList.remove('is-open');
     lockCount = Math.max(0, lockCount - 1);
     if (!lockCount) document.body.classList.remove('locked');
-    if (node === els.session || node === els.reader) els.home.classList.remove('is-pushed');
+    if (node === els.session || node === els.reader || node === els.mistakes) els.home.classList.remove('is-pushed');
+    if (node === els.session && !els.mistakes.hidden) renderMistakes();
     window.setTimeout(function () {
       if (!node.classList.contains('is-open')) node.hidden = true;
     }, 560);
@@ -1942,6 +2259,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     var group = entry.group;
     var q = {
       uid: item.uid,
+      k: item.k,
       type: group.type,
       gid: group.id,
       gtitle: group.title,
@@ -2230,12 +2548,14 @@ pre.code code { font-family: inherit; white-space: pre; }
     haptic(correct ? 8 : [12, 40, 12]);
 
     if (correct) {
+      recordRight(q);
       /* 答对立刻跳到下一题；150ms 内忽略输入，只用来吞掉连点 */
       s.lockUntil = performance.now() + 150;
       goNext();
       return;
     }
 
+    recordWrong(q);
     renderQuestion();
   }
 
@@ -2308,6 +2628,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (!q || q.type !== 'short') return;
     s.answers.set(q.uid, { value: null, correct: ok, manual: true });
     haptic(ok ? 8 : 14);
+    if (ok) recordRight(q); else recordWrong(q);
     renderQuestion();
   }
 
@@ -2388,6 +2709,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (!r) return;
     var C = 2 * Math.PI * 54;
     var stats = typeStats(r.rows);
+    var fromWrongSet = state.session && state.session.bank && state.session.bank.id === '__wrong__';
     var wrongRows = r.rows.filter(function (row) { return !(row.a && row.a.correct); });
     var groupOrder = (state.session && state.session.bank) ? state.session.bank.groups.map(function (g) { return g.id; }) : [];
     wrongRows.sort(function (a, b) {
@@ -2426,7 +2748,7 @@ pre.code code { font-family: inherit; white-space: pre; }
           ? '<button class="btn-primary" data-act="retry">重做错题 · ' + r.wrong + '</button>' +
             '<button class="btn-secondary" data-act="again">再练一次</button>'
           : '<button class="btn-primary" data-act="again">再练一次</button>') +
-        '<button class="btn-secondary" data-act="home">返回题库</button>' +
+        '<button class="btn-secondary" data-act="home">' + (fromWrongSet ? '返回错题集' : '返回题库') + '</button>' +
       '</div>';
 
     if (stats.length > 1) {
@@ -2643,6 +2965,54 @@ pre.code code { font-family: inherit; white-space: pre; }
     }
   });
 
+  els.mistakeEntry.addEventListener('click', function (event) {
+    if (!event.target.closest('[data-act="open-mistakes"]')) return;
+    renderMistakes();
+    openOverlay(els.mistakes);
+  });
+
+  els.mistakesClose.addEventListener('click', function () {
+    closeOverlay(els.mistakes);
+  });
+
+  els.mistakesBody.addEventListener('click', function (event) {
+    var node = event.target.closest('[data-act]');
+    if (!node) return;
+    var act = node.dataset.act;
+
+    if (act === 'remove-mistake') {
+      var key = node.dataset.key;
+      mistakes = mistakes.filter(function (rec) { return rec.k !== key; });
+      saveMistakes();
+      renderMistakes();
+      renderMistakeEntry();
+      toast('已移出错题集');
+      return;
+    }
+
+    if (act === 'start-review') {
+      startReview();
+      return;
+    }
+
+    if (act === 'clear-mistakes') {
+      showSheet({
+        title: '清空错题集？',
+        text: '共 ' + mistakes.length + ' 道，清空后不可恢复。',
+        actions: [
+          { label: '取消' },
+          { label: '清空', kind: 'danger', onSelect: function () {
+            mistakes = [];
+            saveMistakes();
+            renderMistakes();
+            renderMistakeEntry();
+            toast('错题集已清空');
+          } }
+        ]
+      });
+    }
+  });
+
   els.modeSeg.addEventListener('click', function (event) {
     var button = event.target.closest('[data-mode]');
     if (!button) return;
@@ -2816,8 +3186,9 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (event.key === 'Escape') {
       if (!els.sheetWrap.hidden) { hideSheet(); return; }
       if (!els.result.hidden && els.result.classList.contains('is-open')) { closeAll(); return; }
+      if (!els.session.hidden && els.session.classList.contains('is-open')) { els.sessionClose.click(); return; }
       if (!els.reader.hidden && els.reader.classList.contains('is-open')) { closeOverlay(els.reader); return; }
-      if (!els.session.hidden && els.session.classList.contains('is-open')) { els.sessionClose.click(); }
+      if (!els.mistakes.hidden && els.mistakes.classList.contains('is-open')) { closeOverlay(els.mistakes); }
       return;
     }
 
@@ -2855,7 +3226,10 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   /* ---------------- 启动 ---------------- */
   applyTheme();
+  mistakes = loadMistakes();
+  if (LIBRARY.length) saveMistakes();
   renderHome();
+  renderMistakeEntry();
   els.modeSeg.dataset.mode = state.mode;
   $$('.seg-item', els.modeSeg).forEach(function (item) {
     var on = item.dataset.mode === state.mode;
