@@ -256,6 +256,7 @@ code.inline-code {
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: var(--bar);
   opacity: 0;
   transition: opacity .3s;
@@ -281,6 +282,39 @@ code.inline-code {
   margin: 0 auto;
   padding: 0 22px;
 }
+
+/* 搜索条 */
+.search-strip {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  margin: 10px auto 0;
+  padding: 0 22px;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 15px;
+  letter-spacing: -.01em;
+  color: var(--label-3);
+  text-align: left;
+  transition: background .2s var(--ease), transform .3s var(--spring);
+}
+
+.search-field svg { flex: 0 0 auto; opacity: .75; }
+
+@media (hover: hover) {
+  .search-field:hover { background: var(--fill-2); }
+}
+
+.search-field:active { transform: scale(.985); }
 
 .titles { min-width: 0; }
 
@@ -604,15 +638,232 @@ code.inline-code {
   will-change: transform, opacity;
 }
 
-.session, .reader, .mistakes {
+.session, .reader, .mistakes, .search, .detail {
   transform: translateX(100%);
   transition: transform .56s var(--ease-ios);
 }
-.session.is-open, .reader.is-open, .mistakes.is-open { transform: none; }
+.session.is-open, .reader.is-open, .mistakes.is-open,
+.search.is-open, .detail.is-open { transform: none; }
 
 .mistakes { z-index: 44; }
 .reader { z-index: 45; }
+.search { z-index: 46; }
+.detail { z-index: 47; }
 .session { z-index: 50; }
+
+/* 搜索 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px 10px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--label-3);
+  transition: background .2s var(--ease), box-shadow .2s var(--ease);
+}
+
+.search-box:focus-within {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.search-glass { flex: 0 0 auto; opacity: .75; }
+.search-box:focus-within .search-glass { color: var(--accent); opacity: 1; }
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--label);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-input:focus-visible { outline: none; }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-input::placeholder { color: var(--label-3); }
+
+.search-clear {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--label-2);
+  transition: background .2s, transform .3s var(--spring);
+}
+
+.search-clear:active { transform: scale(.88); }
+
+.search-cancel {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  font-size: 15.5px;
+  color: var(--accent);
+  transition: opacity .2s;
+}
+
+.search-cancel:active { opacity: .5; }
+
+.search-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 20px calc(env(safe-area-inset-bottom) + 40px);
+}
+
+.search-inner { width: min(760px, 100%); margin: 0 auto; }
+
+.search-scroll.is-empty .search-inner {
+  display: flex;
+  min-height: 100%;
+}
+
+.search-scroll.is-empty .search-hint {
+  width: 100%;
+  margin: auto;
+}
+
+.search-scroll.is-empty .search-inner {
+  display: flex;
+  min-height: 100%;
+}
+
+.search-scroll.is-empty .search-hint {
+  width: 100%;
+  margin: auto;
+}
+
+.sr-count {
+  padding: 4px 6px 10px;
+  font-size: 12.5px;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px 14px 18px;
+  text-align: left;
+  transition: background .18s var(--ease);
+}
+
+.sr-main { flex: 1; min-width: 0; }
+
+.sr-answer {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.sr-answer i {
+  flex: 0 0 auto;
+  padding-top: 1px;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--label-3);
+}
+
+.sr-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sr-answer b {
+  font-weight: 600;
+  color: var(--green);
+  word-break: break-word;
+}
+
+.sr-chev {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--label-3);
+  opacity: .55;
+  transition: transform .3s var(--spring), opacity .2s, color .2s;
+}
+
+.sr-row:hover .sr-chev { opacity: .9; color: var(--accent); transform: translateX(2px); }
+
+.sr-row + .sr-row { border-top: .5px solid var(--sep); }
+
+@media (hover: hover) {
+  .sr-row:hover { background: var(--fill); }
+}
+
+.sr-row:active { background: var(--fill-2); }
+
+.sr-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--label);
+  word-break: break-word;
+}
+
+.sr-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-type { font-style: normal; font-weight: 600; color: var(--label-2); }
+.sr-why { color: var(--accent-ink); opacity: .85; }
+.sr-dot { width: 2px; height: 2px; border-radius: 50%; background: var(--label-3); opacity: .6; }
+
+.search-hint {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.search-hint b { display: block; margin-bottom: 8px; font-size: 15px; color: var(--label-2); }
+.search-hint span { font-size: 13px; line-height: 1.7; color: var(--label-3); }
+
+/* 详情 */
+.detail-titles { min-width: 0; }
+.detail-titles h1 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.detail-titles p { margin-top: 2px; font-size: 12.5px; color: var(--label-3); }
 
 .result {
   z-index: 60;
@@ -1591,7 +1842,8 @@ pre.code code { font-family: inherit; white-space: pre; }
    4. 阅读
    ============================================================ */
 .reader-bar,
-.mistakes-bar {
+.mistakes-bar,
+.detail-bar {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1623,7 +1875,8 @@ pre.code code { font-family: inherit; white-space: pre; }
 .pill:active { transform: scale(.94); }
 
 .reader-scroll,
-.mistakes-scroll {
+.mistakes-scroll,
+.detail-scroll {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
@@ -1634,7 +1887,8 @@ pre.code code { font-family: inherit; white-space: pre; }
 }
 
 .reader-inner,
-.mistakes-inner { width: min(720px, 100%); margin: 0 auto; }
+.mistakes-inner,
+.detail-inner { width: min(720px, 100%); margin: 0 auto; }
 
 .r-sec { margin-top: 22px; }
 .r-sec:first-child { margin-top: 6px; }
@@ -1804,8 +2058,10 @@ pre.code code { font-family: inherit; white-space: pre; }
    6. 适配 & 可访问
    ============================================================ */
 @media (max-width: 430px) {
-  .home-body, .q-scroll, .reader-scroll, .mistakes-scroll, .result-scroll { padding-left: 16px; padding-right: 16px; }
-  .topbar-inner, .session-bar, .session-foot, .reader-bar, .mistakes-bar, .result-top { padding-left: 16px; padding-right: 16px; }
+  .home-body, .q-scroll, .reader-scroll, .mistakes-scroll, .result-scroll,
+  .search-scroll, .detail-scroll { padding-left: 16px; padding-right: 16px; }
+  .topbar-inner, .session-bar, .session-foot, .reader-bar, .mistakes-bar, .result-top,
+  .search-bar, .detail-bar, .search-strip { padding-left: 16px; padding-right: 16px; }
   .q-card { padding: 22px 18px 20px; border-radius: 26px; }
   .opt { padding: 14px 16px 14px 13px; gap: 11px; }
   .opt-text { font-size: 15.5px; }
@@ -1863,6 +2119,15 @@ pre.code code { font-family: inherit; white-space: pre; }
           </span>
         </button>
       </div>
+    </div>
+    <div class="search-strip">
+      <button class="search-field" id="searchEntry" aria-label="搜索题目">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.4"/>
+          <path d="M15.9 15.9l4.3 4.3"/>
+        </svg>
+        <span>搜索题目</span>
+      </button>
     </div>
   </header>
 
@@ -1935,6 +2200,45 @@ pre.code code { font-family: inherit; white-space: pre; }
   </div>
   <div class="mistakes-scroll" id="mistakesScroll">
     <div class="mistakes-inner" id="mistakesBody"></div>
+  </div>
+</section>
+
+<section class="overlay search" id="search" hidden aria-label="搜索题目">
+  <div class="search-bar">
+    <div class="search-box">
+      <svg class="search-glass" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.4"/>
+        <path d="M15.9 15.9l4.3 4.3"/>
+      </svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="搜索题目、选项或解析"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索题目">
+      <button class="search-clear" id="searchClear" hidden aria-label="清除搜索">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19"/>
+        </svg>
+      </button>
+    </div>
+    <button class="search-cancel" id="searchCancel">取消</button>
+  </div>
+  <div class="search-scroll" id="searchScroll">
+    <div class="search-inner" id="searchBody"></div>
+  </div>
+</section>
+
+<section class="overlay detail" id="detail" hidden aria-label="题目详情">
+  <div class="detail-bar">
+    <button class="icon-btn" id="detailBack" aria-label="返回搜索结果">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 5.5L8 12l6.5 6.5"/>
+      </svg>
+    </button>
+    <div class="detail-titles">
+      <h1>题目详情</h1>
+      <p id="detailMeta"></p>
+    </div>
+  </div>
+  <div class="detail-scroll">
+    <div class="detail-inner" id="detailBody"></div>
   </div>
 </section>
 
@@ -2413,6 +2717,26 @@ pre.code code { font-family: inherit; white-space: pre; }
     });
   });
 
+  /* ---------------- 搜索索引 ---------------- */
+  var SEARCH_INDEX = [];
+  LIBRARY.forEach(function (subject) {
+    subject.banks.forEach(function (bank) {
+      bank.groups.forEach(function (group) {
+        group.items.forEach(function (item, index) {
+          var answer = typeof item.a === 'string' ? item.a : '';
+          SEARCH_INDEX.push({
+            item: item,
+            group: group,
+            bank: bank,
+            subject: subject,
+            index: index,
+            hay: [item.q, (item.o || []).join(' '), answer, item.e || ''].join('\n').toLowerCase()
+          });
+        });
+      });
+    });
+  });
+
   /* ---------------- 状态 ---------------- */
   var state = {
     mode: prefs.mode === 'read' ? 'read' : 'practice',
@@ -2494,6 +2818,17 @@ pre.code code { font-family: inherit; white-space: pre; }
     mistakesMeta: $('#mistakesMeta'),
     mistakesScroll: $('#mistakesScroll'),
     mistakesBody: $('#mistakesBody'),
+    searchEntry: $('#searchEntry'),
+    search: $('#search'),
+    searchInput: $('#searchInput'),
+    searchClear: $('#searchClear'),
+    searchCancel: $('#searchCancel'),
+    searchScroll: $('#searchScroll'),
+    searchBody: $('#searchBody'),
+    detail: $('#detail'),
+    detailBack: $('#detailBack'),
+    detailMeta: $('#detailMeta'),
+    detailBody: $('#detailBody'),
     modeSeg: $('#modeSeg'),
     themeBtn: $('#themeBtn'),
     session: $('#session'),
@@ -2808,8 +3143,161 @@ pre.code code { font-family: inherit; white-space: pre; }
     return true;
   }
 
+  /* ---------------- 搜索 ---------------- */
+  function searchText() {
+    return String(els.searchInput.value || '');
+  }
+
+  function searchAnswer(entry) {
+    var item = entry.item;
+    var type = entry.group.type;
+
+    if (type === 'single' || type === 'multi') {
+      return String(item.a || '').toUpperCase().split('').map(function (letter) {
+        var i = LETTERS.indexOf(letter);
+        if (i < 0 || !item.o || i >= item.o.length) return '';
+        return letter + '. ' + item.o[i];
+      }).filter(Boolean);
+    }
+
+    if (type === 'judge') return [item.a ? '正确' : '错误'];
+
+    if (type === 'blank') {
+      return (item.a || []).map(function (list) {
+        return (Array.isArray(list) ? list[0] : list) || '';
+      }).filter(Boolean);
+    }
+
+    return [];
+  }
+
+  function runSearch() {
+    var raw = searchText().trim();
+    els.searchClear.hidden = !raw;
+
+    if (!raw) {
+      els.searchScroll.classList.add('is-empty');
+      els.searchBody.innerHTML = '<div class="search-hint">' +
+        '<b>搜索 ' + SEARCH_INDEX.length + ' 道题</b>' +
+        '<span>输入关键词即可实时查找题干、选项、答案与解析</span>' +
+      '</div>';
+      return;
+    }
+
+    var terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    var hits = [];
+
+    function allIn(text) {
+      for (var i = 0; i < terms.length; i += 1) {
+        if (text.indexOf(terms[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    SEARCH_INDEX.forEach(function (entry) {
+      for (var i = 0; i < terms.length; i += 1) {
+        if (entry.hay.indexOf(terms[i]) === -1) return;
+      }
+
+      var stem = String(entry.item.q || '').toLowerCase();
+      var stemHit = allIn(stem);
+      var where = '';
+      if (!stemHit) {
+        if (allIn((entry.item.o || []).join(' ').toLowerCase())) where = '选项';
+        else if (allIn(typeof entry.item.a === 'string' ? entry.item.a.toLowerCase() : '')) where = '答案';
+        else where = '解析';
+      }
+      hits.push({ entry: entry, stemHit: stemHit, where: where });
+    });
+
+    /* 题干命中的排前面，其余保持原有顺序 */
+    hits.sort(function (a, b) {
+      return a.stemHit === b.stemHit ? 0 : (a.stemHit ? -1 : 1);
+    });
+
+    if (!hits.length) {
+      els.searchScroll.classList.add('is-empty');
+      els.searchBody.innerHTML = '<div class="search-hint">' +
+        '<b>没有找到「' + esc(raw) + '」</b>' +
+        '<span>换个关键词试试，或检查是否有错别字</span>' +
+      '</div>';
+      return;
+    }
+
+    els.searchScroll.classList.remove('is-empty');
+    els.searchScroll.classList.remove('is-empty');
+    els.searchBody.innerHTML =
+      '<div class="sr-count">找到 ' + hits.length + ' 题</div>' +
+      '<div class="card">' + hits.map(function (hit) {
+        var entry = hit.entry;
+        var qi = SEARCH_INDEX.indexOf(entry);
+        var answer = searchAnswer(entry);
+        return '<button class="sr-row" data-i="' + qi + '">' +
+          '<span class="sr-main">' +
+            '<span class="sr-text">' + esc(entry.item.q) + '</span>' +
+            (answer.length
+              ? '<span class="sr-answer"><i>答案</i><span class="sr-answers">' +
+                  answer.map(function (line) { return '<b>' + esc(line) + '</b>'; }).join('') +
+                '</span></span>'
+              : '') +
+            '<span class="sr-meta">' +
+              '<i class="sr-type">' + esc(entry.group.title) + '</i>' +
+              '<i class="sr-dot"></i>' +
+              '<span>第 ' + (entry.index + 1) + ' 题</span>' +
+              (hit.where ? '<i class="sr-dot"></i><span class="sr-why">含于' + hit.where + '</span>' : '') +
+            '</span>' +
+          '</span>' +
+          '<span class="sr-chev">' + ICON.chevronRight + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+
+    els.searchScroll.scrollTop = 0;
+  }
+
+  function openSearch() {
+    openOverlay(els.search);
+    runSearch();
+    window.setTimeout(function () {
+      if (els.search.hidden) return;
+      els.searchInput.focus();
+      var end = els.searchInput.value.length;
+      try { els.searchInput.setSelectionRange(end, end); } catch (e) {}
+    }, 320);
+  }
+
+  function closeSearch() {
+    closeOverlay(els.search);
+    els.searchInput.blur();
+    /* 与 iOS 一致：取消后清空，下次进入是干净状态 */
+    els.searchInput.value = '';
+    runSearch();
+  }
+
+  function openDetail(qi) {
+    var entry = SEARCH_INDEX[qi];
+    if (!entry) return;
+    var prefix = LIBRARY.length > 1 ? entry.subject.title + ' · ' : '';
+    els.detailMeta.textContent = prefix + entry.group.title + ' · 第 ' + (entry.index + 1) + ' 题';
+    els.detailBody.innerHTML = '<div class="card">' + readerItem(entry.item, entry.group, entry.index) + '</div>';
+    openOverlay(els.detail);
+    var scroll = $('.detail-scroll', els.detail);
+    if (scroll) scroll.scrollTop = 0;
+  }
+
+  function closeDetail() {
+    closeOverlay(els.detail);
+  }
+
   /* ---------------- 遮罩层 ---------------- */
   var lockCount = 0;
+
+  function syncHomePush() {
+    var stack = [els.session, els.reader, els.mistakes, els.search, els.detail];
+    var covered = stack.some(function (node) {
+      return node && !node.hidden && node.classList.contains('is-open');
+    });
+    els.home.classList.toggle('is-pushed', covered);
+  }
 
   function openOverlay(node) {
     if (!node.hidden && node.classList.contains('is-open')) return;
@@ -2818,7 +3306,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     node.classList.add('is-open');
     lockCount += 1;
     document.body.classList.add('locked');
-    if (node === els.session || node === els.reader || node === els.mistakes) els.home.classList.add('is-pushed');
+    syncHomePush();
   }
 
   function closeOverlay(node) {
@@ -2828,7 +3316,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     node.classList.remove('is-open');
     lockCount = Math.max(0, lockCount - 1);
     if (!lockCount) document.body.classList.remove('locked');
-    if (node === els.session || node === els.reader || node === els.mistakes) els.home.classList.remove('is-pushed');
+    syncHomePush();
     if (node === els.session && !els.mistakes.hidden) renderMistakes();
     window.setTimeout(function () {
       if (!node.classList.contains('is-open')) node.hidden = true;
@@ -3744,6 +4232,24 @@ pre.code code { font-family: inherit; white-space: pre; }
     }
   });
 
+  els.searchEntry.addEventListener('click', openSearch);
+  els.searchCancel.addEventListener('click', closeSearch);
+  els.searchClear.addEventListener('click', function () {
+    els.searchInput.value = '';
+    runSearch();
+    els.searchInput.focus();
+  });
+  els.searchInput.addEventListener('input', runSearch);
+  els.searchInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); els.searchInput.blur(); }
+  });
+  els.searchBody.addEventListener('click', function (event) {
+    var row = event.target.closest('.sr-row');
+    if (!row) return;
+    openDetail(Number(row.dataset.i));
+  });
+  els.detailBack.addEventListener('click', closeDetail);
+
   els.modeSeg.addEventListener('click', function (event) {
     var button = event.target.closest('[data-mode]');
     if (!button) return;
@@ -3933,6 +4439,8 @@ pre.code code { font-family: inherit; white-space: pre; }
   /* ---------------- 键盘 ---------------- */
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
+      if (!els.detail.hidden) { closeDetail(); return; }
+      if (!els.search.hidden) { closeSearch(); return; }
       if (!els.cardWrap.hidden) { closeAnswerCard(); return; }
       if (!els.sheetWrap.hidden) { hideSheet(); return; }
       if (!els.result.hidden && els.result.classList.contains('is-open')) { closeAll(); return; }

@@ -1,12 +1,12 @@
 /* ==========================================================================
-   题库数据 · 1 个科目 / 5 个题库 / 101 题
+   题库数据 · 1 个科目 / 5 个题库 / 134 题
    由 tools/build_banks.py 从「原始题库」自动生成，请勿手工编辑。
    更新方式：修改「原始题库」中的 docx，再运行 python tools/build_banks.py
    ========================================================================== */
 
 
 /* ------------------------------------------------------------------------
-   Web 系统开发与设计 · 5 个题库 · 101 题
+   Web 系统开发与设计 · 5 个题库 · 134 题
    ------------------------------------------------------------------------ */
 
 ExamLibrary.add({
@@ -14,11 +14,11 @@ ExamLibrary.add({
   title: "Web 系统开发与设计",
   banks: [
     {
-      id: "web-single", title: "单选题", count: 28,
+      id: "web-single", title: "单选题", count: 37,
       groups: [
         {
           id: "web-single", type: "single",
-          title: "单选题", count: 28,
+          title: "单选题", count: 37,
           items: [
             {
               q: "在Servlet中，处理HTTP GET请求的方法是",
@@ -188,16 +188,70 @@ ExamLibrary.add({
               a: "A",
               e: "@EnableAutoConfiguration 用于开启 Spring Boot 自动配置，@SpringBootApplication 已包含该注解。",
             },
+            {
+              q: "Spring中，@Service 注解通常标注在",
+              o: ["Service实现类上", "实体类上", "Controller类上", "Mapper接口上"],
+              a: "A",
+              e: "@Service 标注在业务层 Service 实现类上，声明其为 Spring 管理的业务 Bean；Controller 用 @Controller，Mapper 接口用 @Mapper，实体类一般不加该注解。",
+            },
+            {
+              q: "关于Spring IoC（控制反转），以下说法错误的是",
+              o: ["IoC只能通过XML配置实现", "IoC可以通过注解实现", "IoC可以降低类之间的耦合度", "IoC将对象的创建交给Spring容器管理"],
+              a: "A",
+              e: "IoC 既可以通过 XML 配置，也可以通过注解（@Component 等）和 Java 配置类实现，并非只能用 XML；B、C、D 均为 IoC 的正确表述。",
+            },
+            {
+              q: "在Spring MVC中，@ResponseBody 注解的作用是",
+              o: ["返回JSON数据", "重定向到另一个URL", "转发到另一个页面", "返回页面视图"],
+              a: "A",
+              e: "@ResponseBody 将方法返回值直接写入响应体，配合消息转换器可返回 JSON 数据；返回页面视图由视图解析器处理，重定向/转发通过视图名或 RedirectView 实现。",
+            },
+            {
+              q: "在Servlet中，doPost() 方法接收的第一个参数类型是",
+              o: ["ServletContext", "HttpServletResponse", "HttpSession", "HttpServletRequest"],
+              a: "D",
+              e: "doGet/doPost 的签名为 (HttpServletRequest request, HttpServletResponse response)，第一个参数是请求对象 HttpServletRequest。",
+            },
+            {
+              q: "Cookie默认存储在",
+              o: ["数据库", "客户端浏览器", "服务器端", "内存中"],
+              a: "B",
+              e: "Cookie 由服务器生成、保存在客户端浏览器中，随请求回传服务器；Session 才是存储在服务器端的会话技术。",
+            },
+            {
+              q: "在JSP中，使用 <jsp:forward> 标签可以实现",
+              o: ["页面包含", "页面转发", "页面刷新", "页面重定向"],
+              a: "B",
+              e: "<jsp:forward> 实现服务器端页面转发（forward）；页面包含用 <jsp:include>，页面重定向是 sendRedirect。",
+            },
+            {
+              q: "在MyBatis中，<insert> 标签中 useGeneratedKeys=\"true\" 的作用是",
+              o: ["自动获取数据库生成的主键", "使用自定义主键", "设置主键默认值", "禁用主键"],
+              a: "A",
+              e: "useGeneratedKeys=\"true\" 配合 keyProperty，可把数据库自增生成的主键回填到插入对象的对应属性上。",
+            },
+            {
+              q: "以下关于Spring Boot配置文件 application.yml 的说法，错误的是",
+              o: ["支持层级结构", "支持多环境配置", "可以配置 server.port 修改端口", "不支持自定义属性"],
+              a: "D",
+              e: "application.yml 支持层级结构、多环境配置和 server.port 端口配置；也支持自定义属性，可通过 @Value 或 @ConfigurationProperties 读取，故 D 错。",
+            },
+            {
+              q: "关于请求转发（forward）和重定向（sendRedirect），以下说法错误的是",
+              o: ["重定向可以通过request传递数据", "重定向会产生两次请求", "转发可以通过request传递数据", "转发是服务器内部行为，地址栏不变"],
+              a: "A",
+              e: "重定向是浏览器发起的新请求，两次请求之间 request 域不共享，不能通过 request 传递数据；转发是服务器内部行为，可通过 request 传数据、地址栏不变。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-judge", title: "判断题", count: 27,
+      id: "web-judge", title: "判断题", count: 35,
       groups: [
         {
           id: "web-judge", type: "judge",
-          title: "判断题", count: 27,
+          title: "判断题", count: 35,
           items: [
             {
               q: "请求转发（forward）会导致浏览器的地址栏URL发生变化。",
@@ -216,7 +270,7 @@ ExamLibrary.add({
             {
               q: "HttpSession会话对象的默认失效时间是30分钟，该时间可以通过web.xml中的标签进行配置。",
               a: true,
-              e: "HttpSession 默认失效时间为 30 分钟，可通过 web.xml 的 <session-config><session-timeout> 配置，Spring Boot 也可用 server.servlet.session.timeout 设置。",
+              e: "HttpSession 的默认失效时间由 Web 容器设定，通常为 30 分钟，开发者可以通过 web.xml 中的标签（单位为分钟）修改会话的失效时间。",
             },
             {
               q: "@RestController 是 @Controller 和 @ResponseBody 的组合注解。",
@@ -266,16 +320,40 @@ ExamLibrary.add({
             },
             { q: "在MyBatis中，${} 可以防止SQL注入攻击。", a: false, e: "${} 是字符串拼接，不经过预编译，无法防止 SQL 注入；防注入应使用 #{}。" },
             { q: "在 application.yml 中，可以通过 server.port 修改启动端口。", a: true, e: "server.port 用于指定内嵌容器的启动端口，如 server.port: 8080。" },
+            { q: "Spring MVC中 Model 对象可以在Controller和视图间传递数据。", a: true, e: "Model 用于封装要传给视图的数据，Controller 写入 Model，视图渲染时取出展示。" },
+            { q: "application作用域的数据在整个应用运行期间有效。", a: true, e: "application 作用域随应用启动到关闭，整个 Web 应用共享其中的数据。" },
+            { q: "request作用域的数据在一次请求（含转发）中有效。", a: true, e: "request 域覆盖一次请求，转发在服务器内部完成，仍属同一请求，数据可共享；重定向则失效。" },
+            {
+              q: "Spring Boot内嵌的Tomcat可以通过配置文件修改端口号。",
+              a: true,
+              e: "在 application.yml/properties 中配置 server.port 即可修改内嵌 Tomcat 的端口。",
+            },
+            {
+              q: "在MyBatis中，<foreach> 标签用于循环遍历集合。",
+              a: true,
+              e: "<foreach> 用于遍历集合或数组，常用于 in 条件批量操作，可配置 collection、item、separator 等属性。",
+            },
+            { q: "application.yml 中不支持自定义属性的配置。", a: false, e: "yml 支持自定义属性，通过 @Value 或 @ConfigurationProperties 即可读取。" },
+            {
+              q: "在MyBatis中，resultMap 用于处理实体类属性与表字段不一致的情况。",
+              a: true,
+              e: "resultMap 通过 <result>/<id> 映射，可解决属性名与列名不一致、复杂对象关联等问题。",
+            },
+            {
+              q: "MyBatis-Plus的 BaseMapper 提供了 insert()、deleteById() 等基本方法。",
+              a: true,
+              e: "BaseMapper 内置 insert、deleteById、updateById、selectById、selectList 等通用 CRUD 方法。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-multi", title: "多选题", count: 13,
+      id: "web-multi", title: "多选题", count: 18,
       groups: [
         {
           id: "web-multi", type: "multi",
-          title: "多选题", count: 13,
+          title: "多选题", count: 18,
           items: [
             {
               q: "以下关于Spring Boot多环境配置的说法，正确的有",
@@ -355,16 +433,46 @@ ExamLibrary.add({
               a: "ABCD",
               e: "@Autowired、@Component、@Controller、@Service 都是 Spring 常用注解，分别用于依赖注入与组件声明。",
             },
+            {
+              q: "关于MyBatis中 #{} 和 ${} 的区别，以下说法正确的有",
+              o: ["${} 是字符串拼接，存在SQL注入风险", "${} 适用于传入表名、列名", "#{} 适用于传入参数值", "#{} 采用预编译机制，防止SQL注入"],
+              a: "ABCD",
+              e: "#{} 是预编译占位符，以 ? 传参防注入，适合传入参数值；${} 是字符串拼接，有注入风险，但动态表名、列名、排序字段等场景只能用 ${}。四项均正确。",
+            },
+            {
+              q: "在Servlet中，获取请求参数可以使用哪些方法？",
+              o: ["request.getParameterValues(String name)", "request.getParameter(String name)", "request.getParameterMap()", "request.getAttribute(String name)"],
+              a: "ABC",
+              e: "getParameter 取单值、getParameterValues 取多值、getParameterMap 取全部参数；getAttribute 读取的是请求域属性（setAttribute 存入），不是请求参数。",
+            },
+            {
+              q: "以下关于Spring MVC核心组件的说法，正确的有",
+              o: ["HandlerAdapter 负责执行处理器", "ViewResolver 负责解析视图", "DispatcherServlet 是前端控制器", "HandlerMapping 负责查找处理器"],
+              a: "ABCD",
+              e: "DispatcherServlet 统一接收请求，HandlerMapping 按映射找到处理器，HandlerAdapter 调用处理器，ViewResolver 解析视图，四项描述均正确。",
+            },
+            {
+              q: "关于 @Autowired 注解，以下说法正确的有",
+              o: ["配合 @Qualifier 可以按名称注入", "可以标注在属性、构造方法、setter方法上", "默认按类型自动注入", "只能标注在属性上"],
+              a: "ABC",
+              e: "@Autowired 默认按类型注入，配合 @Qualifier 可按名称注入；可标注在属性、构造方法、setter 方法上，并非只能标属性，故 D 错。",
+            },
+            {
+              q: "关于Servlet的doGet()和doPost()方法，下列说法正确的有哪些？",
+              o: ["doGet()请求的参数会显示在URL中", "doPost()方法用于处理POST请求", "doPost()请求的参数大小没有限制", "doGet()方法用于处理GET请求"],
+              a: "ABD",
+              e: "GET 请求参数附在 URL 后、由 doGet 处理；POST 请求由 doPost 处理，参数放在请求体中；POST 参数大小同样受容器/服务器限制，并非无限制，故 C 错。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-blank", title: "填空题", count: 12,
+      id: "web-blank", title: "填空题", count: 16,
       groups: [
         {
           id: "web-blank", type: "blank",
-          title: "填空题", count: 12,
+          title: "填空题", count: 16,
           items: [
             {
               q: "在Spring MVC中，包含视图和模型（Model）的对象是______。",
@@ -418,44 +526,61 @@ ExamLibrary.add({
               a: [["ModelAttribute"]],
               e: "@ModelAttribute 可把 Model 中的属性绑定到方法参数，实现数据自动填充。",
             },
+            {
+              q: "MyBatis中，<mapper> 标签的 namespace 属性必须等于______的全限定名。",
+              a: [["Mapper接口"]],
+              e: "namespace 绑定 Mapper 接口的全限定名，MyBatis 据此找到对应接口并生成代理对象。",
+            },
+            {
+              q: "在Spring MVC中，@______注解可以标注在类或方法上，用于设置请求映射的路径前缀。",
+              a: [["RequestMapping"]],
+              e: "@RequestMapping 标注在类上定义路径前缀，方法上定义具体映射路径。",
+            },
+            {
+              q: "在Servlet中，处理GET请求的方法名是______，处理POST请求的方法名是______。",
+              a: [["doGet"], ["doPost"]],
+              e: "Servlet 中 doGet() 处理 GET 请求，doPost() 处理 POST 请求。",
+            },
+            {
+              q: "JSTL中，<c:choose> 标签配合 <c:when> 和 <c:______> 实现多条件判断。",
+              a: [["otherwise"]],
+              e: "<c:choose> 内用 <c:when> 做条件分支，全部条件不满足时由 <c:otherwise> 兜底。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-short", title: "简答题", count: 21,
+      id: "web-short", title: "简答题", count: 28,
       groups: [
         {
           id: "web-short", type: "short",
-          title: "简答题", count: 21,
+          title: "简答题", count: 28,
           items: [
             {
               q: "简述转发（forward）和重定向（sendRedirect）的两个主要区别。",
-              a: "① 请求次数与地址栏：转发是服务器内部行为，只产生 1 次请求，浏览器地址栏 URL 不变；重定向会让浏览器发起新请求，一共 2 次请求，地址栏 URL 改变。\n② 数据传递：转发可以在 request 域中传递数据；重定向无法使用 request 传递数据。",
+              a: "转发是服务器内部行为，地址栏不变；重定向是客户端行为，地址栏变化\n转发只有一次请求；重定向有两次请求\n转发可以通过request传递数据；重定向不能",
             },
             {
               q: "编写一个简单的Servlet（HelloServlet），要求：1. 使用 @WebServlet(\"/hello\") 注解配置映射路径；2. 在 doGet() 方法中接收一个名为 name 的请求参数；3. 如果 name 不为空，输出 \"Hello, [name]!\"；4. 如果 name 为空，输出 \"Hello, Guest!\"。",
-              a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport java.io.IOException;\nimport java.io.PrintWriter;\n\n@WebServlet(\"/hello\")\npublic class HelloServlet extends HttpServlet {\n    @Override\n    protected void doGet(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        response.setContentType(\"text/html;charset=utf-8\");\n        String name = request.getParameter(\"name\");\n        PrintWriter out = response.getWriter();\n        if (name != null && !name.isEmpty()) {\n            out.print(\"Hello, \" + name + \"!\");\n        } else {\n            out.print(\"Hello, Guest!\");\n        }\n        out.close();\n    }\n}\n```",
+              a: "```\n@WebServlet(\"/hello\")\t// 2分\npublic class HelloServlet extends HttpServlet {\n    @Override\n    protected void doGet(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n\n        // 设置响应类型（虽然没有乱码题，但加这行不扣分也不加分）\n        response.setContentType(\"text/html;charset=UTF-8\");\n\n        // 接收name参数（3分）\n        String name = request.getParameter(\"name\");\n\n        // 获取输出流\n        PrintWriter out = response.getWriter();\n\n        // 判断并输出（2分 + 3分）\n        if (name != null && !name.trim().isEmpty()) {\n            out.println(\"Hello, \" + name + \"!\");\n        } else {\n            out.println(\"Hello, Guest!\");\n        }\n    }\n}\n```",
             },
             {
               q: "请写出Spring Boot中3个常用的注解及其作用。",
-              a: "① @SpringBootApplication：Spring Boot 启动类的核心注解，整合自动配置、组件扫描等功能，用于启动项目。\n② @RestController：标识当前类为控制器，方法返回值直接作为响应体返回（一般返回 JSON），等价于 @Controller + @ResponseBody。\n③ @Autowired：自动完成依赖注入，从 IoC 容器中匹配并注入对应的 Bean。",
+              a: "@SpringBootApplication：标记启动类\n@RestController：标记RESTful控制器\n@Service：标记Service层组件\n@Autowired：自动注入依赖\n@Transactional：声明事务",
             },
             {
               q: "简述Spring MVC中 @Controller 和 @RestController 的区别。",
-              a: "@Controller：普通控制器注解，方法返回值默认作为视图名称，交由视图解析器跳转页面；若要返回 JSON 数据，需要额外添加 @ResponseBody 注解。\n@RestController：是 @Controller + @ResponseBody 的复合注解，方法返回值直接作为 HTTP 响应体返回，不会进行视图跳转，多用于开发 REST 接口。",
+              a: "@Controller：返回页面视图（ModelAndView），由视图解析器渲染\n@RestController：@Controller + @ResponseBody，直接返回JSON数据",
             },
-            {
-              q: "简述Servlet的生命周期包含哪几个阶段，每个阶段对应哪个方法。",
-              a: "① 初始化阶段：调用 init() 方法，Servlet 实例创建后执行，仅执行一次。\n② 服务阶段：调用 service() 方法，接收并处理用户请求，每次请求都会触发，内部会根据请求方式调用 doGet/doPost。\n③ 销毁阶段：调用 destroy() 方法，容器卸载 Servlet、关闭服务前执行，仅执行一次。",
-            },
+            { q: "简述Servlet的生命周期包含哪几个阶段，每个阶段对应哪个方法。", a: "初始化：调用init()方法\n服务：调用service()方法处理请求\n销毁：调用destroy()方法释放资源" },
             {
               q: "基于Spring + MyBatis，实现一个“根据ID查询用户”的DAO层方法。要求：1. 写出 UserMapper.xml 中 <select> 标签的配置（含 id、parameterType、resultType）；2. 写出对应的 Mapper 接口方法声明；3. 说明 #{} 在此处的作用。",
-              a: "（1）UserMapper.xml 配置：\n```\n<select id=\"selectUserById\" parameterType=\"Integer\" resultType=\"User\">\n    select id, username from user where id = #{id}\n</select>\n```\n（2）Mapper 接口方法声明：\n```\nUser selectUserById(Integer id);\n```\n（3）#{} 的作用：预编译占位符，底层使用 PreparedStatement，参数以占位符形式传入，可以防止 SQL 注入。",
+              a: "（1）\n```\n<!-- UserMapper.xml -->\n<mapper namespace=\"com.example.mapper.UserMapper\">\n\n    <!-- 4分：id正确 + parameterType正确 + resultType正确 + SQL正确 -->\n    <select id=\"selectUserById\" parameterType=\"long\" resultType=\"com.example.entity.User\">\n        SELECT id, username, password, email\n        FROM user\n        WHERE id = #{id}\n    </select>\n\n</mapper>\n```\n（2）\n```\npublic interface UserMapper {\n    // 3分：方法名与XML id一致 + 参数正确 + 返回值正确\n    User selectUserById(Long id);\n}\n```\n（3）#{} 是 MyBatis 的参数占位符，在执行 SQL 时会使用预编译（PreparedStatement）机制，将传入的参数安全地替换到 SQL 中（1.5分），从而防止 SQL 注入攻击（1.5分）。",
             },
             {
               q: "简述JSP中 request 和 session 两个内置对象的区别（至少2点）。",
-              a: "① 生命周期不同：request 对象在一次请求响应完成后就销毁；session 对象对应一次用户会话，可跨多次请求，会话超时或被手动销毁时才失效。\n② 数据共享范围不同：request 中保存的数据仅在当前这一次请求内有效；session 保存的数据可以在同一个用户的多次请求之间共享。",
+              a: "request作用域范围是一次请求，session作用域范围是一个会话（多次请求）\nrequest中的数据在请求结束后释放，session中的数据在会话过期前一直存在\nrequest适合传递临时数据，session适合保存登录状态",
             },
             {
               q: "描述数据库连接池的三大优势及基本原理。",
@@ -512,6 +637,34 @@ ExamLibrary.add({
             {
               q: "简述Servlet中forward与redirect的区别。",
               a: "① 本质与请求次数：forward 是服务器内部转发，只产生 1 次请求，浏览器地址栏 URL 不变；redirect（sendRedirect）是重定向，浏览器发起新请求，共 2 次请求，地址栏 URL 改变。\n② 数据传递：forward 可通过 request 域传递数据；redirect 无法使用 request 传递数据（可借助 session 或 URL 带参）。\n③ 行为方向：forward 由服务器内部完成跳转；redirect 由服务器通知浏览器重新发起请求。",
+            },
+            {
+              q: "简述MyBatis中 resultType 和 resultMap 的区别。",
+              a: "① resultType：直接指定结果集映射的类型（类全限定名或别名），适用于字段名与实体属性名一致、自动映射的简单查询，把列值按同名赋给属性。\n② resultMap：自定义结果映射，通过 <id>/<result> 显式指定列与属性的对应关系，可解决属性名与列名不一致、类型转换、一对多/一对一关联等复杂映射问题。\n③ 关系：resultMap 灵活度更高、配置更复杂；resultType 写法简单，依赖自动映射。一条 <select> 语句中二者只能使用其一。",
+            },
+            {
+              q: "基于Spring + MyBatis，实现一个“更新用户”的DAO层方法。要求：1. 写出 UserMapper.xml 中 <update> 标签的配置；2. 写出对应的Mapper接口方法声明；3. 说明 <set> 标签在动态更新中的作用。",
+              a: "（1）UserMapper.xml 配置（含动态 <set>）：\n```\n<update id=\"updateUser\" parameterType=\"User\">\n    update user\n    <set>\n        <if test=\"username != null\">username = #{username},</if>\n        <if test=\"password != null\">password = #{password},</if>\n        <if test=\"email != null\">email = #{email}</if>\n    </set>\n    where id = #{id}\n</update>\n```\n（2）Mapper 接口方法声明：\n```\nint updateUser(User user);\n```\n（3）<set> 标签作用：用于动态生成 UPDATE 语句的 SET 子句，自动去除最后一个条件后面多余的逗号；只把条件成立（非空）的字段拼进 SQL，未传字段不参与更新，避免把未赋值属性更新为 null。",
+            },
+            {
+              q: "JSP和Servlet在Web开发中的分工是什么？请结合一个实际例子说明它们是如何协同工作的。",
+              a: "分工：Servlet 是控制器（后端），负责接收请求、调用业务逻辑、处理数据并把结果放入作用域；JSP 是视图（前端），负责渲染页面、展示数据。Servlet 不直接生成 HTML，JSP 不写业务处理逻辑，体现 MVC 分层。\n协同示例（查询用户列表）：① 浏览器请求 /userList；② UserListServlet 接收请求，调用 Service/DAO 查询得到 List<User>，存入 request 域；③ Servlet 通过 request.getRequestDispatcher(\"/showUsers.jsp\").forward(request, response) 转发到 JSP；④ showUsers.jsp 用 JSTL/EL 取出 request 中的用户列表并渲染成 HTML 返回浏览器。",
+            },
+            {
+              q: "请说出Spring Boot的三个核心特性及其含义。",
+              a: "① 自动配置（Auto-Configuration）：根据类路径下的依赖自动完成 Bean 注册与配置，无需手动编写大量 XML，如引入 web 依赖后自动配置内嵌容器与 MVC。\n② 起步依赖（Starter）：把一组相关依赖打包成一个 starter 引入，只需加入对应 starter，即可自动引入配套版本的依赖集合，避免手动协调版本冲突。\n③ 内嵌容器（Embedded Container）：内置 Tomcat/Jetty/Undertow 等 Web 容器，应用打成可执行 jar 直接运行，无需单独部署外部 Web 服务器。\n补充：@SpringBootApplication 注解整合了 @EnableAutoConfiguration、@ComponentScan 与 @SpringBootConfiguration。",
+            },
+            {
+              q: "编写一个JSP页面 showUsers.jsp 用于展示用户列表，要求：1. 从 request 作用域获取 users 属性（类型为 List<String>）；2. 使用 JSTL 的 <c:forEach> 遍历输出每个用户；3. 如果列表为空，使用 <c:if> 显示“暂无用户”。",
+              a: "```\n<%@ page contentType=\"text/html;charset=UTF-8\" language=\"java\" %>\n<%@ taglib prefix=\"c\" uri=\"http://java.sun.com/jsp/jstl/core\" %>\n<html>\n<head><title>用户列表</title></head>\n<body>\n    <h3>用户列表</h3>\n    <c:if test=\"${empty users}\">\n        <p>暂无用户</p>\n    </c:if>\n    <c:if test=\"${not empty users}\">\n        <ul>\n            <c:forEach var=\"user\" items=\"${users}\">\n                <li>${user}</li>\n            </c:forEach>\n        </ul>\n    </c:if>\n</body>\n</html>\n```",
+            },
+            {
+              q: "Web开发中的会话技术主要有哪两种？请对比说明它们的工作原理、存储位置及适用场景。",
+              a: "两种：Cookie 和 Session。\n① Cookie：服务器通过响应头 Set-Cookie 把键值对写给浏览器，浏览器保存，之后每次请求自动携带；存储位置在客户端浏览器；适用于保存少量、非敏感的客户端信息，如记住用户名、语言偏好、临时标识。\n② Session：服务器为每个用户创建会话对象，用 JSESSIONID（通常借助 Cookie 保存）关联用户与 Session；存储位置在服务器端；适用于保存登录状态、用户标识等敏感或较大的服务端数据。\n③ 对比：Cookie 存客户端、容量小、可被浏览器查看；Session 存服务器端、更安全、占用服务器内存，Session 依赖 Cookie 传递会话标识。",
+            },
+            {
+              q: "简述请求转发（forward）和重定向（sendRedirect）的区别（至少2点）。",
+              a: "① 请求次数与地址栏：forward 是服务器内部转发，只产生 1 次请求，浏览器地址栏 URL 不变；sendRedirect 是重定向，服务器返回 302 让浏览器重新请求，共 2 次请求，地址栏 URL 改变。\n② 数据传递：forward 可通过 request 域在转发的两个资源之间共享数据；重定向是新的请求，request 域不共享，需借助 session 或 URL 带参。\n③ 行为方向：forward 由服务器内部完成跳转；重定向由服务器通知浏览器再次发起请求。",
             },
           ]
         },
