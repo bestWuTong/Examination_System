@@ -1,12 +1,12 @@
 /* ==========================================================================
-   题库数据 · 1 个科目 / 5 个题库 / 134 题
+   题库数据 · 2 个科目 / 10 个题库 / 258 题
    由 tools/build_banks.py 从「原始题库」自动生成，请勿手工编辑。
    更新方式：修改「原始题库」中的 docx，再运行 python tools/build_banks.py
    ========================================================================== */
 
 
 /* ------------------------------------------------------------------------
-   Web 系统开发与设计 · 5 个题库 · 134 题
+   Web 系统开发与设计 · 5 个题库 · 162 题
    ------------------------------------------------------------------------ */
 
 ExamLibrary.add({
@@ -14,11 +14,11 @@ ExamLibrary.add({
   title: "Web 系统开发与设计",
   banks: [
     {
-      id: "web-single", title: "单选题", count: 37,
+      id: "web-single", title: "单选题", count: 47,
       groups: [
         {
           id: "web-single", type: "single",
-          title: "单选题", count: 37,
+          title: "单选题", count: 47,
           items: [
             {
               q: "在Servlet中，处理HTTP GET请求的方法是",
@@ -242,16 +242,76 @@ ExamLibrary.add({
               a: "A",
               e: "重定向是浏览器发起的新请求，两次请求之间 request 域不共享，不能通过 request 传递数据；转发是服务器内部行为，可通过 request 传数据、地址栏不变。",
             },
+            {
+              q: "在Servlet中，处理GET请求的方法是？",
+              o: ["service()", "doGet()", "init()", "doPost()"],
+              a: "B",
+              e: "Servlet 针对不同 HTTP 方法提供对应处理方法，GET 请求由 doGet() 处理，POST 请求由 doPost() 处理；service() 是分发请求的入口方法，init() 是初始化方法。",
+            },
+            {
+              q: "在JSP中，<c:if> 标签的test属性用于",
+              o: ["指定判断条件", "指定循环次数", "指定变量名", "指定输出格式"],
+              a: "A",
+              e: "<c:if test=\"条件\"> 中的 test 属性用于指定判断表达式，条件成立时才执行标签体内容；指定循环次数用 <c:forEach> 的 begin/end，指定变量名用 var。",
+            },
+            {
+              q: "Session对象的默认超时时间通常为",
+              o: ["30分钟", "15分钟", "60分钟", "永不过期"],
+              a: "A",
+              e: "HttpSession 的默认失效时间由 Web 容器设定，通常为 30 分钟，可通过 web.xml 或 server.servlet.session.timeout 修改。",
+            },
+            {
+              q: "Spring中，@Repository 注解通常标注在",
+              o: ["DAO/Mapper类上", "实体类上", "Controller类上", "Service类上"],
+              a: "A",
+              e: "@Repository 标注在持久层（DAO/Mapper）实现类上，用于声明数据访问层 Bean，并能把数据库异常转换为 Spring 的 DataAccessException；控制器用 @Controller，业务层用 @Service，实体类一般不加注解。",
+            },
+            {
+              q: "在Spring MVC中，@GetMapping 是以下哪个注解的组合",
+              o: ["@RequestMapping + GET方法", "@ResponseBody + GET方法", "@RequestMapping + POST方法", "@PostMapping + GET方法"],
+              a: "A",
+              e: "@GetMapping 等价于 @RequestMapping(method = RequestMethod.GET)，是只处理 GET 请求的快捷组合注解；@PostMapping 则对应 POST 方法。",
+            },
+            {
+              q: "Spring Boot中，内嵌Servlet容器默认的端口号是",
+              o: ["3306", "8080", "8081", "80"],
+              a: "B",
+              e: "Spring Boot 内嵌 Tomcat 默认端口为 8080，可通过 application.yml 中的 server.port 修改；3306 是 MySQL 默认端口，80 是 HTTP 默认端口。",
+            },
+            {
+              q: "在MyBatis中，<delete> 标签的id属性必须与Mapper接口中的（ ）一致",
+              o: ["包名", "类名", "方法名", "变量名"],
+              a: "C",
+              e: "XML 中语句的 id 必须与 Mapper 接口中对应的方法名一致，MyBatis 依靠 namespace + id 找到接口方法并绑定 SQL。",
+            },
+            {
+              q: "以下关于Session和Cookie的说法，正确的是",
+              o: ["Session依赖于Cookie来传递JSESSIONID", "Cookie只能存储英文字符，不能存储中文", "Cookie存储在服务器端，Session存储在客户端", "关闭浏览器后，Cookie立即被销毁"],
+              a: "A",
+              e: "Session 由服务器创建，会话标识 JSESSIONID 默认通过 Cookie 在客户端与服务器之间传递；Cookie 可存储中文（需编码），Cookie 存客户端、Session 存服务器端，故 B、C 错；只有未设置 Max-Age 的会话级 Cookie 才随浏览器关闭而失效，D 表述不成立。",
+            },
+            {
+              q: "JSP最终会被Web容器翻译成",
+              o: ["HTML文件", "XML文件", "JavaScript文件", "Java类（Servlet）"],
+              a: "D",
+              e: "JSP 在第一次被访问时会被 Web 容器翻译成 Java 源文件（即 Servlet），再编译为 class 执行，最终向浏览器输出 HTML。",
+            },
+            {
+              q: "在Java Web开发中，Servlet的主要作用是什么？",
+              o: ["实现前端页面的动态效果", "用于部署Web应用到服务器", "负责处理客户端的HTTP请求并生成响应", "用于数据库连接和事务管理"],
+              a: "C",
+              e: "Servlet 运行在服务器端，负责接收客户端 HTTP 请求、调用业务逻辑处理并生成响应；页面动态效果由前端技术实现，部署由容器负责，数据库访问由 DAO/ORM 框架负责。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-judge", title: "判断题", count: 35,
+      id: "web-judge", title: "判断题", count: 41,
       groups: [
         {
           id: "web-judge", type: "judge",
-          title: "判断题", count: 35,
+          title: "判断题", count: 41,
           items: [
             {
               q: "请求转发（forward）会导致浏览器的地址栏URL发生变化。",
@@ -344,16 +404,38 @@ ExamLibrary.add({
               a: true,
               e: "BaseMapper 内置 insert、deleteById、updateById、selectById、selectList 等通用 CRUD 方法。",
             },
+            {
+              q: "@Autowired 注解默认按照类型进行自动装配，配合 @Qualifier 可以按名称装配。",
+              a: true,
+              e: "@Autowired 默认按类型装配，当同类型存在多个 Bean 时可配合 @Qualifier 按名称指定，该表述正确。",
+            },
+            { q: "数据库连接池的作用是减少频繁创建和销毁数据库连接的开销，提高系统性能。", a: true, e: "连接池预先创建并复用连接，避免每次请求都新建、销毁连接，从而降低开销、提升性能。" },
+            {
+              q: "Filter过滤器只能在请求到达Servlet之前对请求进行拦截处理，无法对响应进行处理。",
+              a: false,
+              e: "Filter 在请求到达 Servlet 之前和响应返回客户端之前都可拦截，既能预处理请求，也能后处理响应（如编码设置、日志记录）。",
+            },
+            {
+              q: "重定向（sendRedirect）会产生两次请求，且地址栏会发生变化。",
+              a: true,
+              e: "重定向由服务器返回 302 让浏览器重新发起请求，共两次请求，地址栏 URL 随之改变；转发才是服务器内部行为、地址栏不变。",
+            },
+            {
+              q: "@SpringBootApplication 注解包含了 @Configuration、@EnableAutoConfiguration 和 @ComponentScan 三个子注解。",
+              a: true,
+              e: "@SpringBootApplication 是组合注解，包含 @SpringBootConfiguration（内含 @Configuration）、@EnableAutoConfiguration、@ComponentScan。",
+            },
+            { q: "JSP页面最终会被Web容器翻译成HTML文件。", a: false, e: "JSP 最终被翻译成 Java 类（Servlet）再编译执行，输出给浏览器的才是 HTML 文本；翻译对象不是 HTML 文件。" },
           ]
         },
       ]
     },
     {
-      id: "web-multi", title: "多选题", count: 18,
+      id: "web-multi", title: "多选题", count: 23,
       groups: [
         {
           id: "web-multi", type: "multi",
-          title: "多选题", count: 18,
+          title: "多选题", count: 23,
           items: [
             {
               q: "以下关于Spring Boot多环境配置的说法，正确的有",
@@ -463,16 +545,46 @@ ExamLibrary.add({
               a: "ABD",
               e: "GET 请求参数附在 URL 后、由 doGet 处理；POST 请求由 doPost 处理，参数放在请求体中；POST 参数大小同样受容器/服务器限制，并非无限制，故 C 错。",
             },
+            {
+              q: "以下属于Spring MVC接收请求参数的注解有",
+              o: ["@ResponseBody", "@RequestParam", "@RequestBody", "@PathVariable"],
+              a: "BCD",
+              e: "@RequestParam 取请求参数、@RequestBody 取请求体、@PathVariable 取路径变量，均用于接收请求数据；@ResponseBody 是把返回值写入响应体，属于输出，不是接收参数。",
+            },
+            {
+              q: "以下关于@RequestMapping注解的说法，正确的有",
+              o: ["可以指定请求方法（GET/POST等）", "可以标注在类上", "可以标注在方法上", "只能处理GET请求"],
+              a: "ABC",
+              e: "@RequestMapping 可通过 method 属性限定请求方法，既可标注在类上定义路径前缀，也可标注在方法上定义具体映射；它不限于 GET，可处理多种请求方法，故 D 错。",
+            },
+            {
+              q: "关于@SpringBootApplication注解，以下说法正确的有",
+              o: ["包含@EnableAutoConfiguration", "包含@Configuration", "是组合注解", "包含@ComponentScan"],
+              a: "ABCD",
+              e: "@SpringBootApplication 是组合注解，由 @SpringBootConfiguration（内含 @Configuration）、@EnableAutoConfiguration、@ComponentScan 三个注解组成，四项均正确。",
+            },
+            {
+              q: "关于JSP中的EL表达式${}，以下说法正确的有",
+              o: ["可以调用对象的getter方法", "可以直接输出变量的值", "支持算术运算和逻辑运算", "EL表达式可以替代所有Java脚本"],
+              a: "ABC",
+              e: "EL 可通过 ${user.name} 访问属性（实际调用 getter）、直接输出变量值、支持算术与逻辑运算；但它不能代替 Java 脚本，复杂逻辑仍需脚本片段或标签库，故 D 错。",
+            },
+            {
+              q: "以下属于Spring MVC处理流程步骤的有",
+              o: ["HandlerAdapter执行Controller", "HandlerMapping查找Controller", "请求到达DispatcherServlet", "ViewResolver解析视图"],
+              a: "ABCD",
+              e: "典型流程：请求到达 DispatcherServlet → HandlerMapping 查找处理器 → HandlerAdapter 调用 Controller → 返回 ModelAndView → ViewResolver 解析视图并渲染响应，四项均为流程步骤。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-blank", title: "填空题", count: 16,
+      id: "web-blank", title: "填空题", count: 18,
       groups: [
         {
           id: "web-blank", type: "blank",
-          title: "填空题", count: 16,
+          title: "填空题", count: 18,
           items: [
             {
               q: "在Spring MVC中，包含视图和模型（Model）的对象是______。",
@@ -546,16 +658,26 @@ ExamLibrary.add({
               a: [["otherwise"]],
               e: "<c:choose> 内用 <c:when> 做条件分支，全部条件不满足时由 <c:otherwise> 兜底。",
             },
+            {
+              q: "在Servlet中，HttpServletRequest对象的getParameter()方法用于获取______参数。",
+              a: [["请求"]],
+              e: "request.getParameter(\"name\") 用于获取请求参数（表单字段或 URL 查询串）的值，返回字符串。",
+            },
+            {
+              q: "MyBatis的Mapper XML文件中，<update>标签用于执行______操作。",
+              a: [["更新"]],
+              e: "MyBatis 映射文件中，<select> 对应查询、<insert> 对应插入、<update> 对应更新、<delete> 对应删除。",
+            },
           ]
         },
       ]
     },
     {
-      id: "web-short", title: "简答题", count: 28,
+      id: "web-short", title: "简答题", count: 33,
       groups: [
         {
           id: "web-short", type: "short",
-          title: "简答题", count: 28,
+          title: "简答题", count: 33,
           items: [
             {
               q: "简述转发（forward）和重定向（sendRedirect）的两个主要区别。",
@@ -665,6 +787,270 @@ ExamLibrary.add({
             {
               q: "简述请求转发（forward）和重定向（sendRedirect）的区别（至少2点）。",
               a: "① 请求次数与地址栏：forward 是服务器内部转发，只产生 1 次请求，浏览器地址栏 URL 不变；sendRedirect 是重定向，服务器返回 302 让浏览器重新请求，共 2 次请求，地址栏 URL 改变。\n② 数据传递：forward 可通过 request 域在转发的两个资源之间共享数据；重定向是新的请求，request 域不共享，需借助 session 或 URL 带参。\n③ 行为方向：forward 由服务器内部完成跳转；重定向由服务器通知浏览器再次发起请求。",
+            },
+            {
+              q: "简述Spring MVC的处理流程（至少写出3个步骤）。",
+              a: "① 请求发送到前端控制器 DispatcherServlet；\n② DispatcherServlet 通过 HandlerMapping 匹配找到对应的处理器（Controller）；\n③ HandlerAdapter 调用 Controller 中的业务方法处理请求；\n④ 控制器返回 ModelAndView；\n⑤ ViewResolver 解析视图，渲染页面返回给浏览器。",
+            },
+            {
+              q: "请简述Spring框架中IoC（控制反转）和DI（依赖注入）的概念。",
+              a: "IoC（控制反转）：把对象的创建、对象之间依赖关系的管理权，从业务代码交给 Spring 容器，不再由开发者手动 new 对象，实现控制权反转。\nDI（依赖注入）：是 IoC 的实现方式。Spring 容器自动给对象注入它所依赖的其他对象，不用自己主动获取依赖，降低耦合。",
+            },
+            {
+              q: "简述JSP中pageContext、request、session、application四个作用域的范围大小关系（从窄到宽）。",
+              a: "范围从窄到宽：pageContext < request < session < application。\n① pageContext：当前页面有效；\n② request：一次请求范围内有效（含转发）；\n③ session：同一个用户会话（浏览器会话）有效；\n④ application：整个 Web 应用运行期间，所有用户共享。",
+            },
+            {
+              q: "基于Spring + MyBatis，实现一个“查询所有用户”的DAO层方法。要求：1. 写出UserMapper.xml中<select>标签的配置（返回所有用户）；2. 写出对应的Mapper接口方法声明；3. 说明该方法返回的集合类型在Service层如何处理。",
+              a: "（1）UserMapper.xml 配置：\n```\n<select id=\"selectAllUser\" resultType=\"com.example.entity.User\">\n    select id, username, password, email from user\n</select>\n```\n（2）Mapper 接口方法声明：\n```\nList<User> selectAllUser();\n```\n（3）Service 层处理：注入该 Mapper 后调用 selectAllUser() 获取 List<User> 集合；先判断集合是否为 null 或空（为空可直接返回空列表），再对集合做过滤、排序、分页等业务处理，最后返回给 Controller 渲染或转为 JSON 输出。",
+            },
+            {
+              q: "编写一个Servlet（RegisterServlet），处理用户注册请求。要求：1. 使用@WebServlet(\"/register\")注解；2. 在doPost中接收username、password、email三个参数；3. 校验三个参数均不能为空，为空则转发回注册页面并携带错误信息\"请填写完整信息\"；4. 校验通过后，将用户名存入session，并重定向到 /welcome.jsp。",
+              a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport javax.servlet.http.HttpSession;\nimport java.io.IOException;\n\n@WebServlet(\"/register\")\npublic class RegisterServlet extends HttpServlet {\n    @Override\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        String username = request.getParameter(\"username\");\n        String password = request.getParameter(\"password\");\n        String email = request.getParameter(\"email\");\n\n        if (username == null || username.trim().isEmpty()\n                || password == null || password.trim().isEmpty()\n                || email == null || email.trim().isEmpty()) {\n            request.setAttribute(\"msg\", \"请填写完整信息\");\n            request.getRequestDispatcher(\"register.jsp\").forward(request, response);\n            return;\n        }\n\n        HttpSession session = request.getSession();\n        session.setAttribute(\"username\", username);\n        response.sendRedirect(\"/welcome.jsp\");\n    }\n}\n```",
+            },
+          ]
+        },
+      ]
+    },
+  ]
+});
+
+/* ------------------------------------------------------------------------
+   移动端系统开发（Android） · 5 个题库 · 96 题
+   ------------------------------------------------------------------------ */
+
+ExamLibrary.add({
+  key: "android",
+  title: "移动端系统开发（Android）",
+  banks: [
+    {
+      id: "android-single", title: "单选题", count: 45,
+      groups: [
+        {
+          id: "android-single", type: "single",
+          title: "单选题", count: 45,
+          items: [
+            { q: "Android 四大组件不包括下面哪一项", o: ["Activity", "Service", "BroadcastReceiver", "Window"], a: "D" },
+            { q: "Activity 的生命周期中，界面对用户可见、但还不能交互的方法是", o: ["onCreate()", "onStart()", "onResume()", "onPause()"], a: "B" },
+            {
+              q: "在 AndroidManifest.xml 中声明 Activity 使用的标签是",
+              o: ["<activity>", "<service>", "<receiver>", "<provider>"],
+              a: "A",
+            },
+            { q: "wrap_content的含义是", o: ["填满父容器", "控件大小包裹自身内容", "固定尺寸", "比例分配"], a: "B" },
+            { q: "下面适合存储少量配置信息、记住密码的存储方案是", o: ["SharedPreferences", "SQLite", "文件存储", "网络存储"], a: "A" },
+            { q: "下列不属于危险权限，无需动态申请的是", o: ["READ_CALL_LOG", "CAMERA", "INTERNET", "READ_EXTERNAL_STORAGE"], a: "C" },
+            { q: "Activity 生命周期中，获得焦点、可以和用户交互的回调是", o: ["onStart()", "onResume()", "onPause()", "onStop()"], a: "B" },
+            { q: "AndroidManifest.xml不能完成下面哪一项工作", o: ["注册四大组件", "声明权限", "指定入口 Activity", "编写 UI 布局代码"], a: "D" },
+            { q: "Android 中用于组件跳转、携带数据的核心类是", o: ["Intent", "Handler", "SQLite", "SharedPreferences"], a: "A" },
+            { q: "下列控件中，用于显示单行文本输入框的是", o: ["TextView", "EditText", "Button", "ImageView"], a: "B" },
+            { q: "Android 布局中，能够按照相对位置摆放控件的是", o: ["LinearLayout", "RelativeLayout", "TableLayout", "FrameLayout"], a: "B" },
+            {
+              q: "下列哪一个权限是访问互联网网络请求所必需的",
+              o: ["android.permission.INTERNET", "android.permission.CALL_PHONE", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.CAMERA"],
+              a: "A",
+            },
+            { q: "Android要求UI控件更新只能在", o: ["子线程", "主线程（UI线程）", "Binder 线程", "工作线程"], a: "B" },
+            { q: "隐式Intent依靠（ ）匹配目标组件。", o: ["类名Class", "Bundle", "action、category、data", "Handler"], a: "C" },
+            { q: "SQLite数据库适合", o: ["少量配置信息", "大量结构化数据，支持增删改查", "存储单张图片", "临时字符串"], a: "B" },
+            { q: "ANR（应用无响应）主要原因是", o: ["语法报错", "权限未注册", "ID 引用错误", "主线程执行耗时操作发生阻塞"], a: "D" },
+            { q: "Android四大组件不包含下面哪一项", o: ["BroadcastReceiver", "Service", "ImageView", "Activity"], a: "C" },
+            { q: "LinearLayout布局中layout_weight属性作用是", o: ["设置权重，按比例分配剩余空间", "设置对齐方式", "设置方向", "设置内边距"], a: "A" },
+            { q: "在子线程中不能直接更新 UI，Android 推荐用来跨线程通信更新界面的是", o: ["Handler", "Thread", "Runnable", "AsyncTask（已废弃）"], a: "A" },
+            { q: "SQLite 数据库中，用于开启事务的方法是", o: ["execSQL()", "query()", "close()", "beginTransaction()"], a: "D" },
+            { q: "ContentProvider 的主要作用是", o: ["跨应用共享数据", "播放音频", "网络请求", "动画渲染"], a: "A" },
+            { q: "Activity生命周期中，失去焦点、仍然可见的回调是", o: ["onResume()", "onPause()", "onStop()", "onDestroy()"], a: "B" },
+            { q: "下列哪一项不属于AndroidManifest.xml的作用", o: ["设置应用图标、应用名称", "注册广播接收者", "编写业务逻辑Java代码", "声明权限"], a: "C" },
+            { q: "下列属于危险权限，需要运行时动态申请的是", o: ["INTERNET", "ACCESS_NETWORK_STATE", "READ_CONTACTS", "CHANGE_WIFI_STATE"], a: "C" },
+            {
+              q: "Android新版中，获取Activity返回结果推荐使用",
+              o: ["ActivityResultContracts", "startActivityForResult", "startService", "sendBroadcast"],
+              a: "A",
+            },
+            { q: "用于封装数据，在 Intent 中传递的容器类是", o: ["Bundle", "Toast", "SQLite", "View"], a: "A" },
+            { q: "可以在后台长时间执行任务、没有界面的组件是", o: ["EditText", "Activity", "Button", "Service"], a: "D" },
+            { q: "推荐用于复杂界面、减少布局嵌套的布局是", o: ["ConstraintLayout", "LinearLayout", "FrameLayout", "TableLayout"], a: "A" },
+            { q: "Service 组件的特点是", o: ["自带UI界面", "用于页面跳转", "只能接收广播", "后台运行，无可视化界面"], a: "D" },
+            { q: "子线程中想要更新UI，不可以直接操作控件，常用方案配合", o: ["SQLite", "Handler", "Bundle", "Intent"], a: "B" },
+            { q: "FrameLayout布局特点是", o: ["水平垂直顺序排列", "控件层叠摆放，后添加的覆盖前面", "依靠约束定位", "表格形式排列"], a: "B" },
+            { q: "布局属性 match_parent 的含义是", o: ["包裹内容", "填满父容器", "固定大小", "按权重分配"], a: "B" },
+            { q: "SharedPreferences的数据存储形式是", o: ["key-value键值对", "二维数据表", "二进制文件", "JSON数组"], a: "A" },
+            {
+              q: "发送广播时，可以用来发送有序广播的方法是",
+              o: ["sendBroadcast()", "sendStickyBroadcast()", "sendOrderedBroadcast()", "postBroadcast()"],
+              a: "C",
+            },
+            {
+              q: "下面关于 Service 说法正确的是",
+              o: ["Service 是运行在独立进程，一定不在主线程", "Service 默认运行在主线程，不能直接做耗时操作", "Service 有界面，可直接展示给用户", "启动 Service 后一定可以自动销毁"],
+              a: "B",
+            },
+            { q: "资源文件 strings.xml 存放的是", o: ["图片资源", "布局文件", "字符串文本资源", "动画资源"], a: "C" },
+            {
+              q: "发送隐式Intent打开浏览器访问网页，需要设置哪个属性",
+              o: ["action=Intent.ACTION_CALL", "action=Intent.ACTION_SEND", "action=Intent.ACTION_BOOT_COMPLETED", "action=Intent.ACTION_VIEW"],
+              a: "D",
+            },
+            { q: "SQLite中用来创建数据表、查询数据的语言是", o: ["Json", "XML", "Java", "SQL"], a: "D" },
+            { q: "Toast组件的作用是", o: ["弹出短暂提示消息", "页面跳转", "持久化存储", "网络请求"], a: "A" },
+            { q: "下面哪一个操作可以放在主线程安全执行", o: ["读取100MB大文件", "网络请求", "TextView文本赋值", "批量数据库查询"], a: "C" },
+            { q: "下面不属于Android四大组件的是", o: ["Activity", "Service", "EditText", "BroadcastReceiver"], a: "C" },
+            {
+              q: "LinearLayout中用来设置子元素水平/垂直排列的属性是",
+              o: ["orientation", "gravity", "layout_gravity", "constraint_layout"],
+              a: "A",
+            },
+            { q: "BitmapFactory 主要用于", o: ["解析加载图片", "网络请求", "数据库查询", "广播注册"], a: "A" },
+            { q: "Android 中，ANR 指的是", o: ["程序崩溃", "权限拒绝", "应用无响应", "签名错误"], a: "C" },
+            { q: "打包生成 Android 安装包，后缀为 App Bundle 的是", o: [".apk", ".aab", ".jar", ".dex"], a: "B" },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-judge", title: "判断题", count: 30,
+      groups: [
+        {
+          id: "android-judge", type: "judge",
+          title: "判断题", count: 30,
+          items: [
+            { q: "Bundle可以存放基本类型、字符串，配合Intent传递数据。", a: true },
+            { q: "Activity 的 onDestroy() 方法一定都会被系统调用。", a: false },
+            { q: "LinearLayout 可以设置水平或者垂直方向排列控件。", a: true },
+            { q: "可以在子线程直接调用 TextView.setText() 更新界面。", a: false },
+            { q: "onPause()执行完毕后，Activity已经销毁释放内存。", a: false },
+            { q: "SharedPreferences适合存储上万条商品记录这类大量结构化数据。", a: false },
+            { q: "网络请求属于耗时操作，应当放到子线程执行，避免 ANR。", a: true },
+            { q: "Android 动态权限（危险权限）需要在代码中申请，不能只在清单文件声明。", a: true },
+            { q: "ContentProvider 使用 Uri 来标识要访问的数据。", a: true },
+            { q: "允许直接在子线程修改 TextView 文字。", a: false },
+            { q: "onRestart()在Activity从停止状态重新变为可见时调用。", a: true },
+            { q: "Activity的onStart()代表界面已经对用户可见，但还不能交互。", a: true },
+            { q: "显式Intent适合拨号、打开网页这类调用系统程序场景。", a: false },
+            { q: "wrap_content代表控件尺寸自适应自身内容。", a: true },
+            { q: "显式Intent指定目标Class，多用于本应用内部页面跳转。", a: true },
+            { q: "Service销毁时会调用onDestroy()释放资源。", a: true },
+            { q: "SQLite支持增删改查、事务，适合大量结构化数据。", a: true },
+            { q: "BroadcastReceiver 接收广播只能静态注册，不能动态注册。", a: false },
+            { q: "SQLite 是轻量级关系型数据库，不需要单独启动数据库服务。", a: true },
+            { q: "可以在子线程直接修改UI控件。", a: false },
+            { q: "危险权限除了清单声明，代码中还需要动态申请并判断用户授权。", a: true },
+            { q: "Intent不可以同时携带多个基础类型数据。", a: false },
+            { q: "BroadcastReceiver既可以接收系统广播，也可以接收自定义广播。", a: true },
+            { q: "ConstraintLayout依靠约束定位控件，降低布局嵌套层级。", a: true },
+            { q: "FrameLayout中子控件默认左上角对齐，互相叠加。", a: true },
+            { q: "SharedPreferences会在App卸载时自动清除保存的数据。", a: true },
+            { q: "BroadcastReceiver一旦注册，一定可以接收到所有系统广播。", a: false },
+            { q: "Handler 的 Message 可以携带简单数据，通过 what 区分消息类型。", a: true },
+            { q: "Service 开启之后默认可以和用户交互，自带页面。", a: false },
+            { q: "所有权限只需要在清单文件静态声明，不需要动态申请。", a: false },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-short", title: "简答题", count: 12,
+      groups: [
+        {
+          id: "android-short", type: "short",
+          title: "简答题", count: 12,
+          items: [
+            {
+              q: "写出Activity七个生命周期回调方法，并简述onPause、onStop、onDestroy的作用。",
+              a: "onCreate、onStart、onResume、onPause、onStop、onRestart、onDestroy\nonPause：失去焦点，界面可见；onStop：界面不可见，实例仍在内存；onDestroy：Activity 销毁，释放资源。",
+            },
+            {
+              q: "简述 Activity 的完整生命周期的七个回调方法及其基本作用。",
+              a: "onCreate：创建，初始化；onStart：可见；onResume：可交互；\nonPause：失去焦点；onStop：不可见；onRestart：重新启动；onDestroy：销毁回收",
+            },
+            {
+              q: "什么是ANR？为什么网络请求、大文件读取不能放在UI主线程？",
+              a: "ANR：Application Not Responding 应用无响应。主线程负责 UI 刷新；耗时操作阻塞主线程，用户无法交互，系统弹出 ANR。",
+            },
+            {
+              q: "简述 Android 中静态注册广播和动态注册广播的区别。",
+              a: "静态注册：在 AndroidManifest 中声明，App 未启动也可接收广播；灵活性差，部分广播限制静态接收。 动态注册：代码中 registerReceiver，跟随组件生命周期，组件销毁要反注册；灵活，App 运行时接收。",
+            },
+            {
+              q: "简述显式Intent与隐式Intent的区别和适用场景。",
+              a: "显式 Intent：指定目标 Class，本 App 内跳转；隐式 Intent：action/category/data 匹配，调用系统功能、跨应用。",
+            },
+            { q: "简述SharedPreferences、文件存储、SQLite三种本地持久化方案以及适用场景。", a: "SP：少量配置键值；文件：文本、二进制文件；SQLite：大量结构化数据，支持复杂查询。" },
+            {
+              q: "简述Activity从打开、按下Home键回到桌面，再切回来，最后关闭页面，依次触发的生命周期方法。",
+              a: "打开：onCreate→onStart→onResume；按 Home：onPause→onStop；切回来：onRestart→onStart→onResume；关闭：onPause→onStop→onDestroy",
+            },
+            {
+              q: "简述 Handler 消息机制的组成以及简单工作流程。",
+              a: "组成：Handler、Message、MessageQueue、Looper。 流程：子线程发 Message 给 Handler → 消息入队 → Looper 循环取出消息 → Handler 回调 handleMessage 在主线程处理。",
+            },
+            { q: "简述Intent的作用，以及显式Intent和隐式Intent的使用区别。", a: "Intent：页面跳转、组件通信、携带数据。显式指定 Class 用于内部跳转；隐式靠 action 匹配，调用系统功能。" },
+            {
+              q: "简述 Android 中 Service 的两种启动方式（startService、bindService）以及各自特点。",
+              a: "startService：启动后后台长期运行，调用者和 Service 解绑后仍然运行；bindService：绑定方式，调用者销毁，Service 一般跟着销毁，可以进行通信。",
+            },
+            { q: "什么是主线程？为什么Android设计规则要求UI操作只能在主线程？", a: "主线程即 UI 线程，App 启动默认线程；UI 控件不是线程安全，多线程并发修改会引发异常，所以统一规定只能主线程更新 UI。" },
+            {
+              q: "说明 Android 危险权限为什么需要动态申请，以及大致申请流程。",
+              a: "目的：保护用户隐私，防止应用私自获取敏感信息； 流程：判断是否已经拥有权限 → 没有则调用 requestPermissions 申请 → 在回调 onRequestPermissionsResult 接收授权结果。",
+            },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-analysis", title: "程序分析题", count: 3,
+      groups: [
+        {
+          id: "android-analysis", type: "short",
+          title: "程序分析题", count: 3,
+          items: [
+            {
+              q: "有一段 Android 代码需求：点击按钮，开启子线程使用 HttpURLConnection 请求网络 JSON 天气数据，拿到数据后更新页面上的 TextView 展示天气信息。\n问题：\n（1）直接在子线程里调用 TextView.setText() 会出现什么问题？（3 分）\n（2）请说明正确实现该需求的思路，包含权限、线程、UI 更新要点。（7 分）",
+              a: "（1）报错：子线程不能更新 UI，抛出 CalledFromWrongThreadException 异常。\n（2）要点：清单添加 INTERNET 权限；网络请求放到子线程；拿到结果后通过 Handler 切换回主线程；主线程执行 setText 更新 TextView；增加异常捕获，处理网络异常。",
+            },
+            {
+              q: "阅读Java代码：\nIntent intent= new Intent(MainActivity.this, StudentActivity.class);\nBundle bundle = new Bundle();\nbundle.putString(\"stuName\",\"王浩\");\nbundle.putInt(\"stuAge\",19);\nintent.putExtras(bundle);\nstartActivity(intent);\n①说明代码功能（4 分）\n②写出StudentActivity中接收这两个参数的Java代码（6 分）",
+              a: "（1）MainActivity 使用显式 Intent 跳转 StudentActivity，Bundle 传递 stuName 字符串、stuAge 整型。\n（2）\nIntent intent = getIntent();\nif(intent != null){\nBundle b = intent.getExtras();\nif(b != null){\nString name = b.getString(\"stuName\");\nint age = b.getInt(\"stuAge\");\n}\n}",
+            },
+            {
+              q: "阅读代码：\nIntent intent = new Intent(MainActivity.this, BookActivity.class);\nBundle bundle = new Bundle();\nbundle.putString(\"bookName\",\"Android开发入门\");\nbundle.putFloat(\"price\",49.9f);\nintent.putExtra(bundle);\nstartActivity(intent);\n①简述代码功能（4 分）\n②写出BookActivity中接收bookName、price的Java代码（6 分）",
+              a: "（1）MainActivity 跳转到 BookActivity，直接通过 putExtra 传递 bookName 字符串、price 浮点型。\n（2）\nIntent intent = getIntent();\nif(intent != null){\nBundle b = intent.getExtras();\nif(b != null){\nString name = b.getString(\"bookName\");\nfloat price = b.getFloat(\"price\");\n}\n}",
+            },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-design", title: "程序设计题", count: 6,
+      groups: [
+        {
+          id: "android-design", type: "short",
+          title: "程序设计题", count: 6,
+          items: [
+            {
+              q: "需求：制作登录页面。包含控件：用户名（EditText）、密码（EditText）、登录（Button）。\n逻辑：点击“登录”时，获取输入；如果用户名或密码为空，弹出Toast提示；如果都不为空，则跳转到 HomeActivity。\n要求：①需要哪些基础控件；②简述实现思路；③写出按钮点击核心Java代码。",
+              a: "① 控件：EditText 用户名、EditText 密码、Button 登录，外层布局 LinearLayout/ConstraintLayout\n② 思路：布局编写 → findViewById 绑定控件 → 设置点击监听 → 获取文本 trim → 判断空 → Toast 或者跳转\n③\nbtnLogin.setOnClickListener(v->{\nString name = etName.getText().toString().trim();\nString pwd = etPwd.getText().toString().trim();\nif(name.isEmpty()||pwd.isEmpty()){\nToast.makeText(this,\"用户名或密码不能为空\",Toast.LENGTH_SHORT).show();\n}else{\nstartActivity(new Intent(this,HomeActivity.class));\n}\n});",
+            },
+            {
+              q: "请设计一个简易天气查询 App（Java Android），描述整体方案：组件选择、权限配置、网络请求方案、线程通信方案、JSON 解析方案，同时说明开发中需要规避的风险（ANR、主线程更新 UI、网络权限）。",
+              a: "组件：一个 Activity + 布局放按钮、文本；权限：INTERNET；\n网络：HttpURLConnection GET 请求；\n线程：新开子线程请求网络，Handler 切主线程；\n解析：Gson 解析返回 JSON；\n风险：耗时网络不放主线程防 ANR；子线程不更新 UI；适配网络异常。",
+            },
+            {
+              q: "需求：注册页面，包含用户名（EditText）、密码（EditText）、确认密码（EditText）、注册（Button）。\n校验规则：如果用户名、密码为空，Toast提示相应信息；\n如果密码和确认密码不一致，Toast提示相应信息；\n校验全部通过跳转到LoginActivity。\n要求：①需要哪些控件；②简述实现思路；③写出按钮点击核心代码。",
+              a: "① 控件：3 个 EditText（用户名、密码、确认密码）、Button 注册\n② 思路：布局绑定控件；点击获取文本；依次判空、判断密码相等；校验通过跳转。\n③\nbtnReg.setOnClickListener(v->{\nString user = etUser.getText().toString().trim();\nString p1 = etPwd.getText().toString().trim();\nString p2 = etPwd2.getText().toString().trim();\nif(user.isEmpty()||p1.isEmpty()||p2.isEmpty()){\nToast.makeText(this,\"信息不能为空\",Toast.LENGTH_SHORT).show();\n}else if(!p1.equals(p2)){\nToast.makeText(this,\"两次密码不一致\",Toast.LENGTH_SHORT).show();\n}else{\nstartActivity(new Intent(this,LoginActivity.class));\n}\n});",
+            },
+            {
+              q: "需求：开发一个简单计数功能，界面有一个TextView显示计数数字，两个 Button：“+”按钮、“清零”按钮。点击“+”按钮，数字 + 1；点击“清零”按钮，数字归零。\n要求：①需要哪些控件；②简述实现思路；③写出两个按钮点击事件核心代码。",
+              a: "① 控件：TextView、Button（+1）、Button（清零）\n② 思路：定义成员变量 count；加号点击 count++ 赋值给 TextView；清零点击 count=0 赋值。\n③\nprivate int count = 0;\nbtnAdd.setOnClickListener(v->{\ncount++;\ntvCount.setText(count+\"\");\n});\nbtnClear.setOnClickListener(v->{\ncount = 0;\ntvCount.setText(count+\"\");\n});",
+            },
+            {
+              q: "需求：使用SharedPreferences实现“记住用户名”功能。打开登录页时，如果之前保存过用户名，自动回显到用户名输入框；登录成功后，保存本次输入的用户名。\n要求：①简述SharedPreferences读写的核心思路；②写出保存用户名、读取用户名的关键代码片段。",
+              a: "① 思路：获取 SharedPreferences 对象，Editor 编辑对象；putString 保存；getString 读取；apply 提交。打开页面读取回显；登录成功保存。\n②\n//保存\nSharedPreferences sp = getSharedPreferences(\"user\",MODE_PRIVATE);\nSharedPreferences.Editor editor = sp.edit();\neditor.putString(\"username\",name);\neditor.apply();\n//读取\nString uname = sp.getString(\"username\",\"\");\netName.setText(uname);",
+            },
+            {
+              q: "对比 Android 三种数据存储方式：SharedPreferences、SQLite 数据库、ContentProvider，分别说明各自适用场景、优缺点。",
+              a: "SharedPreferences：键值对，适合少量简单配置；优点简单，缺点不适合大量结构化数据；\nSQLite：关系数据库，适合大量结构化数据、复杂查询；支持事务；开销更大；\nContentProvider：跨应用数据共享；封装数据，对外提供统一 Uri 访问；适合不同 App 之间数据交换，本身不是存储，是访问中间层。",
             },
           ]
         },

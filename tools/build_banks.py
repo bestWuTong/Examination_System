@@ -62,6 +62,21 @@ def type_of(title):
     return "short"
 
 
+# 这些题型按简答题方式作答（type=short），但单独成库，不与简答题合并。
+SPECIAL_SECTIONS = [
+    ("程序分析", "analysis"),
+    ("程序设计", "design"),
+]
+
+
+def section_of(title):
+    """题库身份：决定合并到哪个 bank。普通题型用答案类型，特例题型单独成库。"""
+    for keyword, key in SPECIAL_SECTIONS:
+        if keyword in title:
+            return key
+    return type_of(title)
+
+
 def iter_blocks(document):
     for child in document.element.body.iterchildren():
         if child.tag.endswith("}p"):
@@ -343,59 +358,31 @@ def dump_array(value):
     return dump_string(value)
 
 
-TYPE_ORDER = ["single", "judge", "multi", "blank", "short"]
-
-
-def answer_key(item):
-    """把答案归一成可比较的字符串。
-
-    不同试卷的选项顺序可能不同，同一道题的答案字母会变（C 选项在这张卷、
-    A 选项在另一张卷），所以选择题按「正确选项的文字」比较，而不是字母。
-    """
-    answer = item.get("a")
-    options = item.get("o")
-    if isinstance(answer, str) and isinstance(options, list) and options:
-        picked = []
-        for char in answer:
-            index = ord(char.upper()) - 65
-            if 0 <= index < len(options):
-                picked.append(re.sub(r"\s+", "", str(options[index])))
-        if picked:
-            return "|".join(sorted(picked))
-    return json.dumps(answer, ensure_ascii=False, sort_keys=True)
-
+TYPE_ORDER = ["single", "judge", "multi", "blank", "short", "analysis", "design"]
 
 
 def merge_groups(groups, warnings, source):
-    """把一份或多份试卷里的题目按题型合并，完全重复的题只留一份。"""
+    """把一份或多份试卷里的题目按题型合并。
+
+    去重只认题干（忽略空白差异）：题干相同即视为同一道题，只保留最先出现的
+    那一条；后面再出现的一律丢弃，哪怕答案或解析不同。
+    """
     merged = {}
     duplicates = 0
 
     for group in groups:
-        kind = group["type"]
+        kind = section_of(group["title"])
         slot = merged.get(kind)
         if slot is None:
-            slot = {"title": group["title"], "items": [], "seen": {}, "answers": {}}
+            slot = {"type": group["type"], "title": group["title"], "items": [], "seen": set()}
             merged[kind] = slot
 
         for item in group["items"]:
             norm_q = re.sub(r"\s+", "", item["q"])
-            answer = answer_key(item)
-            signature = norm_q + "||" + answer
-
-            if signature in slot["seen"]:
-                kept = slot["seen"][signature]
-                if not kept.get("e") and item.get("e"):
-                    kept["e"] = item["e"]
+            if norm_q in slot["seen"]:
                 duplicates += 1
                 continue
-
-            previous = slot["answers"].get(norm_q)
-            if previous is not None and previous != answer:
-                warnings.append(f"{source} · {group['title']}：题干重复但答案不一致，已保留两条 → {item['q'][:28]}…")
-
-            slot["seen"][signature] = item
-            slot["answers"].setdefault(norm_q, answer)
+            slot["seen"].add(norm_q)
             slot["items"].append(item)
 
     return merged, duplicates
@@ -428,7 +415,7 @@ def build_subject(subject_dir):
             "title": title,
             "groups": [{
                 "id": bank_id,
-                "type": kind,
+                "type": slot["type"],
                 "title": title,
                 "items": slot["items"],
             }],
