@@ -1974,6 +1974,31 @@ pre.code code { font-family: inherit; white-space: pre; }
 .qa-answer .answer-body { font-size: 14.5px; color: var(--label-2); }
 .qa-answer pre.code { background: var(--card); font-size: 12px; }
 
+/* 题目详情 / 阅读：题号独占一行，题干与答案同宽；答案去左边框与缩进，用横线与题目分隔。 */
+.qa { padding: 13px 15px; }
+.qa-q { flex-direction: column; gap: 5px; }
+.qa-q .qa-num { min-width: 0; font-size: 12px; padding-top: 0; }
+.qa-q > div { flex: none; line-height: 1.55; }
+.ropts, .judge-chip { margin-left: 0; }
+.qa-answer {
+  margin: 16px -15px 0;
+  padding: 12px 15px;
+  border-left: none;
+  border-top: 1px solid var(--sep);
+  border-radius: 0;
+}
+.qa-answer .answer-label { margin-bottom: 6px; }
+.qa-answer .answer-body { line-height: 1.6; }
+.qa-answer pre.code { margin: 8px 0; padding: 10px 12px; }
+.qa-answer:last-child { margin-bottom: -13px; }
+.qa-explain {
+  margin: 16px -15px 0;
+  padding: 12px 15px;
+  border-radius: 0;
+  border-top: 1px solid var(--sep);
+}
+.qa-explain:last-child { margin-bottom: -13px; }
+
 /* ============================================================
    5. 动作面板 / 提示
    ============================================================ */
