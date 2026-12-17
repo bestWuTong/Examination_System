@@ -229,6 +229,33 @@ code.inline-code {
 }
 
 /* ============================================================
+   0.5 首屏入场（页面元素依次浮现）
+   ------------------------------------------------------------
+   打开页面时顶栏 → 搜索 → 错题入口 → 科目卡片 → 同步逐级上浮淡入，
+   全部元素错落结束约 1.0s。动画只挂在 body.is-entering 下，
+   播完后 JS 摘掉该类，后续 renderHome 重渲染不会再重播。
+   ============================================================ */
+body.is-entering .topbar-inner { animation: enterRiseSm .62s var(--ease-ios) .02s both; }
+body.is-entering .search-strip { animation: enterRiseSm .62s var(--ease-ios) .08s both; }
+body.is-entering #mistakeEntry { animation: enterRiseLg .64s var(--ease-ios) .12s both; }
+body.is-entering #library > .subject,
+body.is-entering #library > .empty { animation: enterRiseLg .64s var(--ease-ios) .16s both; }
+body.is-entering #library > .subject:nth-child(2) { animation-delay: .23s; }
+body.is-entering #library > .subject:nth-child(3) { animation-delay: .3s; }
+body.is-entering #library > .subject:nth-child(n+4) { animation-delay: .36s; }
+body.is-entering #syncEntry { animation: enterRiseLg .64s var(--ease-ios) .34s both; }
+
+@keyframes enterRiseSm {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes enterRiseLg {
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ============================================================
    1. 首页
    ============================================================ */
 .home {
@@ -2263,6 +2290,12 @@ pre.code code { font-family: inherit; white-space: pre; }
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  body.is-entering .topbar-inner,
+  body.is-entering .search-strip,
+  body.is-entering #mistakeEntry,
+  body.is-entering #library > .subject,
+  body.is-entering #library > .empty,
+  body.is-entering #syncEntry { animation: none !important; }
 }
 
 ::selection { background: var(--accent-soft); }
@@ -2270,7 +2303,7 @@ pre.code code { font-family: inherit; white-space: pre; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
-<body>
+<body class="is-entering">
 
 <div class="home" id="home">
   <header class="topbar" id="topbar">
@@ -5184,7 +5217,21 @@ pre.code code { font-family: inherit; white-space: pre; }
     }
   });
 
+  /* ---------------- 首屏入场收尾 ----------------
+     入场错落最晚约 1.0s 结束；到点摘掉 body.is-entering 停用入场动画，
+     避免之后 renderHome 重渲染时重播。 */
+  function finishEntrance() {
+    var body = document.body;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      body.classList.remove('is-entering');
+      return;
+    }
+    window.setTimeout(function () { body.classList.remove('is-entering'); }, 1100);
+  }
+
   /* ---------------- 启动 ---------------- */
+  finishEntrance();
   applyTheme();
   mistakes = loadMistakes();
   if (LIBRARY.length) saveMistakes();
