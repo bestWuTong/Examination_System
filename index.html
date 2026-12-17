@@ -325,15 +325,6 @@ code.inline-code {
   line-height: 1.1;
 }
 
-.subtitle {
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--label-3);
-  letter-spacing: .01em;
-  transition: opacity .3s;
-}
-
 .tools {
   display: flex;
   align-items: center;
@@ -443,15 +434,8 @@ code.inline-code {
   letter-spacing: -.015em;
 }
 
-.subject-meta {
-  margin-left: auto;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--label-3);
-  font-variant-numeric: tabular-nums;
-}
-
 .subject-chev {
+  margin-left: auto;
   display: grid;
   place-items: center;
   width: 22px;
@@ -1715,6 +1699,179 @@ pre.code code { font-family: inherit; white-space: pre; }
 
 .me-chev { margin-left: auto; display: grid; place-items: center; color: var(--label-3); }
 
+/* 首页底部：数据同步入口 */
+.sync-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 34px;
+  padding-bottom: 4px;
+}
+
+.sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--label-2);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 .5px var(--card-edge), 0 1px 2px rgba(16, 16, 20, .04);
+  transition: transform .3s var(--spring), background .2s, color .2s;
+}
+
+@media (hover: hover) {
+  .sync-btn:hover { background: var(--fill); color: var(--label); }
+}
+
+.sync-btn:active { transform: scale(.96); }
+
+.sync-btn svg { flex: 0 0 auto; }
+.sync-btn.is-busy svg { animation: syncSpin 1s linear infinite; }
+
+@keyframes syncSpin { to { transform: rotate(360deg); } }
+
+.sync-entry-hint {
+  min-height: 16px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--label-3);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-entry-hint.is-ok { color: var(--green); }
+.sync-entry-hint.is-error { color: var(--red); }
+
+/* 同步设置面板 */
+.sync-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sync-modal[hidden] { display: none; }
+
+.sync-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .32);
+  opacity: 0;
+  transition: opacity .28s var(--ease);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.sync-modal.is-open .sync-mask { opacity: 1; }
+
+.sync-panel {
+  position: relative;
+  width: min(440px, calc(100% - 24px));
+  max-height: min(86vh, 700px);
+  margin-bottom: calc(env(safe-area-inset-bottom) + 12px);
+  padding: 10px 18px 18px;
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-lift);
+  overflow-y: auto;
+  transform: translateY(110%);
+  transition: transform .48s var(--ease-ios);
+}
+.sync-modal.is-open .sync-panel { transform: none; }
+
+.sync-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+}
+.sync-head h3 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+
+.sync-close {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  color: var(--label-3);
+}
+
+.sync-status {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.sync-status.is-ok { background: var(--green-soft); color: var(--green); }
+.sync-status.is-error { background: var(--red-soft); color: var(--red); }
+
+.sync-field { margin-top: 12px; }
+.sync-field label {
+  display: block;
+  margin-bottom: 6px;
+  padding-left: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--label-3);
+  letter-spacing: .01em;
+}
+.sync-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--label);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: background .2s, box-shadow .2s;
+}
+.sync-field input:focus { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.sync-field input::placeholder { color: var(--label-3); opacity: .8; }
+
+.sync-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 13px;
+  color: var(--label-2);
+  cursor: pointer;
+}
+.sync-check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.sync-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.sync-actions .btn-primary,
+.sync-actions .btn-secondary { height: 46px; font-size: 15px; }
+
 /* 错题集 */
 .review-start { width: 100%; margin: 4px 0 6px; }
 
@@ -2120,7 +2277,6 @@ pre.code code { font-family: inherit; white-space: pre; }
     <div class="topbar-inner">
       <div class="titles">
         <h1 class="large-title">题库</h1>
-        <p class="subtitle" id="subtitle"></p>
       </div>
       <div class="tools">
         <div class="seg" id="modeSeg" data-mode="practice" role="tablist" aria-label="浏览模式">
@@ -2159,6 +2315,18 @@ pre.code code { font-family: inherit; white-space: pre; }
   <main class="home-body">
     <div id="mistakeEntry"></div>
     <div id="library"></div>
+    <div class="sync-entry" id="syncEntry">
+      <button class="sync-btn" id="syncOpen" type="button" aria-haspopup="dialog">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 12a8.5 8.5 0 0 1-14.4 6.1"/>
+          <path d="M3.5 12a8.5 8.5 0 0 1 14.4-6.1"/>
+          <path d="M17.9 2.6v3.4h-3.4"/>
+          <path d="M6.1 21.4v-3.4h3.4"/>
+        </svg>
+        <span>同步</span>
+      </button>
+      <p class="sync-entry-hint" id="syncHint"></p>
+    </div>
   </main>
 </div>
 
@@ -2305,6 +2473,42 @@ pre.code code { font-family: inherit; white-space: pre; }
     <h3 id="sheetTitle"></h3>
     <p id="sheetText"></p>
     <div class="sheet-actions" id="sheetActions"></div>
+  </div>
+</div>
+
+<div class="sync-modal" id="syncModal" hidden>
+  <div class="sync-mask" id="syncMask"></div>
+  <div class="sync-panel" role="dialog" aria-modal="true" aria-label="数据同步">
+    <div class="grabber"></div>
+    <div class="sync-head">
+      <h3>数据同步</h3>
+      <button class="icon-btn sync-close" id="syncClose" type="button" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <p class="sync-status" id="syncStatus"></p>
+    <div class="sync-field">
+      <label for="syncGist">Gist ID</label>
+      <input id="syncGist" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="sync-field">
+      <label for="syncToken">访问令牌（仅需 Gists 读写权限，只保存在本机）</label>
+      <input id="syncToken" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="sync-field">
+      <label for="syncFilename">文件名</label>
+      <input id="syncFilename" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <label class="sync-check">
+      <input id="syncAuto" type="checkbox">
+      <span>自动同步（启动时拉取，答题后推送）</span>
+    </label>
+    <div class="sync-actions">
+      <button class="btn-primary" id="syncNow" type="button">立即同步</button>
+      <button class="btn-secondary" id="syncTest" type="button">测试连接</button>
+    </div>
   </div>
 </div>
 
@@ -2803,6 +3007,12 @@ pre.code code { font-family: inherit; white-space: pre; }
     try { localStorage.setItem(MISTAKE_KEY, JSON.stringify(mistakes)); } catch (e) {}
   }
 
+  /* 用户操作引起的改动：落盘并打上改动时间戳，供云同步判断要推送 */
+  function commitMistakes() {
+    saveMistakes();
+    markDataChanged();
+  }
+
   function findMistake(key) {
     for (var i = 0; i < mistakes.length; i += 1) {
       if (mistakes[i].k === key) return mistakes[i];
@@ -2819,7 +3029,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     } else {
       mistakes.push({ k: question.k, wrong: 1, right: 0, last: Date.now() });
     }
-    saveMistakes();
+    commitMistakes();
     renderMistakeEntry();
   }
 
@@ -2829,15 +3039,436 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (!rec) return;
     rec.right += 1;
     rec.last = Date.now();
+    commitMistakes();
+  }
+
+  /* ---------------- 数据同步（GitHub Gist） ----------------
+     同步范围：错题集（含每题答错 / 答对次数）
+     不同步：主题、浏览模式等本机偏好
+     失败策略：网络 / 5xx 自动重试 3 次；失败保留本地数据，只记录错误
+     冲突策略：只有一端改过就采用那一端（删除清空可传播）；
+               两端都改过则按题目合并（错 / 对次数取较大值） */
+  var SYNC_CFG_KEY = 'exam.sync.v1';
+  var SYNC_STATE_KEY = 'exam.sync.state.v1';
+  var DATA_UPDATED_KEY = 'exam.data.updatedAt';
+  var SYNC_TYPE = 'exam-sync';
+  var SYNC_VERSION = 1;
+  var SYNC_API = 'https://api.github.com';
+  var SYNC_RETRY = 3;
+  var SYNC_TIMEOUT = 15000;
+  var SYNC_PUSH_DELAY = 1200;
+
+  var syncBusy = '';
+  var syncPromise = null;
+  var syncTimer = 0;
+
+  function readSyncJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var value = JSON.parse(raw);
+      return value === null || value === undefined ? fallback : value;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeSyncJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  function syncConfig() {
+    var c = readSyncJSON(SYNC_CFG_KEY, {});
+    if (!c || typeof c !== 'object') c = {};
+    return {
+      gistId: typeof c.gistId === 'string' ? c.gistId : '',
+      token: typeof c.token === 'string' ? c.token : '',
+      filename: typeof c.filename === 'string' ? c.filename : '',
+      autoSync: c.autoSync !== false
+    };
+  }
+
+  function saveSyncConfig(patch) {
+    var before = syncConfig();
+    var c = syncConfig();
+    Object.keys(patch || {}).forEach(function (k) { c[k] = patch[k]; });
+    writeSyncJSON(SYNC_CFG_KEY, c);
+    if (patch && typeof patch.gistId === 'string' && patch.gistId !== before.gistId) {
+      saveSyncState({ lastSyncAt: 0, lastError: '' });
+    }
+    return c;
+  }
+
+  function syncConfigured() {
+    var c = syncConfig();
+    return !!(c.gistId && c.token && c.filename);
+  }
+
+  function syncState() {
+    var s = readSyncJSON(SYNC_STATE_KEY, {});
+    if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
+    if (typeof s.deviceId !== 'string' || !s.deviceId) {
+      s.deviceId = 'web-' + Math.random().toString(36).slice(2, 8);
+      writeSyncJSON(SYNC_STATE_KEY, s);
+    }
+    return {
+      deviceId: s.deviceId,
+      lastSyncAt: typeof s.lastSyncAt === 'number' ? s.lastSyncAt : 0,
+      lastError: typeof s.lastError === 'string' ? s.lastError : ''
+    };
+  }
+
+  function saveSyncState(patch) {
+    var s = readSyncJSON(SYNC_STATE_KEY, {});
+    if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
+    Object.keys(patch || {}).forEach(function (k) { s[k] = patch[k]; });
+    writeSyncJSON(SYNC_STATE_KEY, s);
+    return s;
+  }
+
+  function dataUpdatedAt() {
+    try { return Number(localStorage.getItem(DATA_UPDATED_KEY) || 0) || 0; } catch (e) { return 0; }
+  }
+
+  function markDataChanged() {
+    try { localStorage.setItem(DATA_UPDATED_KEY, String(Date.now())); } catch (e) {}
+    scheduleAutoSync();
+  }
+
+  function normalizeMistake(rec) {
+    if (!rec || typeof rec.k !== 'string' || !QUESTION_INDEX.has(rec.k)) return null;
+    return {
+      k: rec.k,
+      wrong: Math.max(1, Math.round(Number(rec.wrong)) || 1),
+      right: Math.max(0, Math.round(Number(rec.right)) || 0),
+      last: Number(rec.last) || 0
+    };
+  }
+
+  /** 多份错题列表合并：按题目取并集，答错 / 答对次数取较大值 */
+  function collectMistakes(lists) {
+    var map = new Map();
+    (lists || []).forEach(function (list) {
+      (Array.isArray(list) ? list : []).forEach(function (rec) {
+        var norm = normalizeMistake(rec);
+        if (!norm) return;
+        var prev = map.get(norm.k);
+        if (!prev) { map.set(norm.k, norm); return; }
+        prev.wrong = Math.max(prev.wrong, norm.wrong);
+        prev.right = Math.max(prev.right, norm.right);
+        prev.last = Math.max(prev.last, norm.last);
+      });
+    });
+    return Array.from(map.values());
+  }
+
+  function buildSnapshot() {
+    return {
+      type: SYNC_TYPE,
+      version: SYNC_VERSION,
+      updatedAt: new Date().toISOString(),
+      deviceId: syncState().deviceId,
+      mistakes: mistakes.map(function (rec) {
+        return { k: rec.k, wrong: rec.wrong, right: rec.right, last: rec.last };
+      })
+    };
+  }
+
+  /** 把云端快照写回本地（静默：不动改动时间戳，避免回环推送） */
+  function applySnapshot(snap) {
+    if (!snap || snap.type !== SYNC_TYPE || !Array.isArray(snap.mistakes)) {
+      throw new Error('同步数据格式不正确');
+    }
+    mistakes = collectMistakes([snap.mistakes]).map(function (rec) {
+      return { k: rec.k, wrong: rec.wrong, right: rec.right, last: rec.last || Date.now() };
+    });
     saveMistakes();
+    renderMistakeEntry();
+    if (!els.mistakes.hidden && els.mistakes.classList.contains('is-open')) renderMistakes();
+  }
+
+  function mergeSnapshots(local, remote) {
+    return {
+      type: SYNC_TYPE,
+      version: SYNC_VERSION,
+      updatedAt: new Date().toISOString(),
+      deviceId: local.deviceId || syncState().deviceId,
+      mistakes: collectMistakes([local.mistakes, remote.mistakes])
+    };
+  }
+
+  function snapshotStamp(snap) {
+    var t = snap && snap.updatedAt ? Date.parse(snap.updatedAt) : NaN;
+    return isNaN(t) ? 0 : t;
+  }
+
+  /* ---- 网络 ---- */
+  function syncRequest(method, path, body) {
+    var cfg = syncConfig();
+    var headers = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + cfg.token
+    };
+    if (body) headers['Content-Type'] = 'application/json';
+
+    var controller = null;
+    var timer = null;
+    var opts = { method: method, headers: headers };
+    if (body) opts.body = JSON.stringify(body);
+    if (typeof AbortController === 'function') {
+      controller = new AbortController();
+      opts.signal = controller.signal;
+      timer = setTimeout(function () { controller.abort(); }, SYNC_TIMEOUT);
+    }
+
+    return window.fetch(SYNC_API + path, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var err = new Error(syncErrorText(res.status, data));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      var e = new Error(err && err.name === 'AbortError' ? '请求超时' : '网络不可用');
+      e.network = true;
+      throw e;
+    });
+  }
+
+  function syncErrorText(status, data) {
+    if (status === 401) return '令牌无效或已过期（401）';
+    if (status === 403) return '权限不足或触发限速（403），令牌需 Gists 读写权限';
+    if (status === 404) return '找不到 Gist（404），检查 Gist ID 与令牌权限';
+    if (status === 422) return '文件名或内容不合法（422）';
+    if (status >= 500) return 'GitHub 服务异常（' + status + '）';
+    var msg = data && data.message ? data.message : '';
+    return '请求失败（' + status + '）' + (msg ? '：' + msg : '');
+  }
+
+  function syncWithRetry(fn) {
+    var attempt = 0;
+    function run() {
+      attempt += 1;
+      return fn().catch(function (err) {
+        var retryable = err.network || err.status === 429 || err.status >= 500;
+        if (!retryable || attempt >= SYNC_RETRY) throw err;
+        return new Promise(function (resolve) {
+          setTimeout(resolve, 700 * attempt);
+        }).then(run);
+      });
+    }
+    return run();
+  }
+
+  function syncRemoteFilename() {
+    return syncConfig().filename;
+  }
+
+  function syncPull() {
+    var cfg = syncConfig();
+    return syncWithRetry(function () {
+      return syncRequest('GET', '/gists/' + encodeURIComponent(cfg.gistId));
+    }).then(function (data) {
+      var file = data && data.files && data.files[syncRemoteFilename()];
+      if (!file || typeof file.content !== 'string' || !file.content) return null;
+      try {
+        var snap = JSON.parse(file.content);
+        if (snap && snap.type === SYNC_TYPE && Array.isArray(snap.mistakes)) return snap;
+        return null;
+      } catch (e) {
+        return null;   /* 云端内容损坏或不是本应用的同步数据：按无数据处理 */
+      }
+    });
+  }
+
+  function syncPush(snap) {
+    var cfg = syncConfig();
+    var body = { files: {} };
+    body.files[syncRemoteFilename()] = { content: JSON.stringify(snap, null, 2) };
+    return syncWithRetry(function () {
+      return syncRequest('PATCH', '/gists/' + encodeURIComponent(cfg.gistId), body);
+    });
+  }
+
+  /* ---- 同步流程 ---- */
+  function syncOnce() {
+    var st = syncState();
+    var local = buildSnapshot();
+    var localAt = dataUpdatedAt();
+
+    return syncPull().then(function (remote) {
+      if (!remote) {
+        return syncPush(local).then(function () { return { action: 'push', snap: local }; });
+      }
+      var remoteAt = snapshotStamp(remote);
+      var localChanged = localAt > st.lastSyncAt;
+      /* 升级前留下的本地错题没有改动时间戳：按「本地有改动」处理，走合并 */
+      if (!localChanged && !localAt && local.mistakes.length) localChanged = true;
+      var remoteChanged = remoteAt > st.lastSyncAt;
+
+      if (!localChanged && !remoteChanged) return { action: 'none', snap: remote };
+      if (!localChanged && remoteChanged) {
+        applySnapshot(remote);
+        return { action: 'pull', snap: remote };
+      }
+      if (localChanged && !remoteChanged) {
+        return syncPush(local).then(function () { return { action: 'push', snap: local }; });
+      }
+      var merged = mergeSnapshots(local, remote);
+      applySnapshot(merged);
+      return syncPush(merged).then(function () { return { action: 'merge', snap: merged }; });
+    }).then(function (res) {
+      saveSyncState({ lastSyncAt: Date.now(), lastError: '' });
+      return res;
+    }, function (err) {
+      saveSyncState({ lastError: err && err.message ? err.message : '同步失败' });
+      throw err;
+    });
+  }
+
+  function autoSyncEnabled() {
+    return syncConfigured() && syncConfig().autoSync;
+  }
+
+  function runSync() {
+    if (syncPromise) return syncPromise;
+    if (!syncConfigured()) return Promise.reject(new Error('请先填写 Gist ID、访问令牌与文件名'));
+    syncBusy = 'sync';
+    renderSyncUI();
+    syncPromise = syncOnce().then(function (res) {
+      syncBusy = '';
+      syncPromise = null;
+      renderSyncUI();
+      resumeAutoSync();
+      return res;
+    }, function (err) {
+      syncBusy = '';
+      syncPromise = null;
+      renderSyncUI();
+      throw err;
+    });
+    return syncPromise;
+  }
+
+  function resumeAutoSync() {
+    if (syncTimer || !autoSyncEnabled()) return;
+    if (dataUpdatedAt() > syncState().lastSyncAt) scheduleAutoSync();
+  }
+
+  function scheduleAutoSync(delay) {
+    if (!autoSyncEnabled()) return;
+    window.clearTimeout(syncTimer);
+    syncTimer = window.setTimeout(function () {
+      syncTimer = 0;
+      runSync().catch(function () {});
+    }, typeof delay === 'number' ? delay : SYNC_PUSH_DELAY);
+  }
+
+  /** 测试连接：只读一次，不写任何数据 */
+  function testSyncConnection() {
+    if (!syncConfigured()) return Promise.reject(new Error('请先填写 Gist ID、访问令牌与文件名'));
+    return syncPull().then(function (snap) {
+      return { ok: true, hasData: !!snap, updatedAt: snap ? snap.updatedAt : null };
+    });
+  }
+
+  /* ---- 同步界面 ---- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function formatSyncTime(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function syncStatusInfo() {
+    var st = syncState();
+    if (syncBusy === 'sync') return { text: '正在同步…', home: '正在同步…', cls: '' };
+    if (!syncConfigured()) {
+      return { text: '尚未配置：填写 Gist ID、访问令牌与文件名后可同步', home: '未开启同步', cls: '' };
+    }
+    if (st.lastError) {
+      return {
+        text: '上次同步失败：' + st.lastError + '（继续使用本地数据）',
+        home: '同步失败：' + st.lastError,
+        cls: 'is-error'
+      };
+    }
+    if (!st.lastSyncAt) return { text: '已配置，尚未同步', home: '已配置，尚未同步', cls: '' };
+    var time = formatSyncTime(st.lastSyncAt);
+    return { text: '上次同步：' + time, home: '上次同步：' + time, cls: 'is-ok' };
+  }
+
+  function renderSyncUI() {
+    var info = syncStatusInfo();
+    els.syncHint.textContent = info.home;
+    els.syncHint.className = 'sync-entry-hint' + (info.cls ? ' ' + info.cls : '');
+    els.syncStatus.textContent = info.text;
+    els.syncStatus.className = 'sync-status' + (info.cls ? ' ' + info.cls : '');
+    els.syncOpen.classList.toggle('is-busy', syncBusy === 'sync');
+    els.syncNow.disabled = !!syncBusy;
+    els.syncTest.disabled = !!syncBusy;
+    els.syncNow.textContent = syncBusy === 'sync' ? '同步中…' : '立即同步';
+    els.syncTest.textContent = syncBusy === 'test' ? '测试中…' : '测试连接';
+  }
+
+  function openSyncModal() {
+    var cfg = syncConfig();
+    els.syncGist.value = cfg.gistId;
+    els.syncToken.value = cfg.token;
+    els.syncFilename.value = cfg.filename;
+    els.syncAuto.checked = cfg.autoSync;
+    renderSyncUI();
+    els.syncModal.hidden = false;
+    void els.syncModal.offsetWidth;
+    els.syncModal.classList.add('is-open');
+  }
+
+  function closeSyncModal() {
+    if (els.syncModal.hidden) return;
+    els.syncModal.classList.remove('is-open');
+    window.setTimeout(function () {
+      if (!els.syncModal.classList.contains('is-open')) els.syncModal.hidden = true;
+    }, 420);
+  }
+
+  /** 表单 → 配置（输入即保存，不用另点保存按钮） */
+  function persistSyncForm() {
+    saveSyncConfig({
+      gistId: els.syncGist.value.trim(),
+      token: els.syncToken.value.trim(),
+      filename: els.syncFilename.value.trim(),
+      autoSync: !!els.syncAuto.checked
+    });
+    renderSyncUI();
   }
 
   var els = {
     home: $('#home'),
     topbar: $('#topbar'),
-    subtitle: $('#subtitle'),
     library: $('#library'),
     mistakeEntry: $('#mistakeEntry'),
+    syncEntry: $('#syncEntry'),
+    syncHint: $('#syncHint'),
+    syncOpen: $('#syncOpen'),
+    syncModal: $('#syncModal'),
+    syncMask: $('#syncMask'),
+    syncClose: $('#syncClose'),
+    syncStatus: $('#syncStatus'),
+    syncGist: $('#syncGist'),
+    syncToken: $('#syncToken'),
+    syncFilename: $('#syncFilename'),
+    syncAuto: $('#syncAuto'),
+    syncNow: $('#syncNow'),
+    syncTest: $('#syncTest'),
     mistakes: $('#mistakes'),
     mistakesClose: $('#mistakesClose'),
     mistakesMeta: $('#mistakesMeta'),
@@ -2963,14 +3594,9 @@ pre.code code { font-family: inherit; white-space: pre; }
   /* ---------------- 首页渲染 ---------------- */
   function renderHome() {
     if (!LIBRARY.length) {
-      els.subtitle.textContent = '';
       els.library.innerHTML = '<div class="card empty"><b>题库还没有内容</b>把试卷 docx 放进「原始题库」后<br>运行 tools/build_banks.py 即可生成。</div>';
       return;
     }
-
-    var bankCount = LIBRARY.reduce(function (n, s) { return n + s.banks.length; }, 0);
-    var questionCount = LIBRARY.reduce(function (n, s) { return n + s.count; }, 0);
-    els.subtitle.textContent = bankCount + ' 个题库 · ' + questionCount + ' 道题';
 
     els.library.innerHTML = LIBRARY.map(function (subject) {
       var open = !!state.openSubjects[subject.key];
@@ -2978,7 +3604,6 @@ pre.code code { font-family: inherit; white-space: pre; }
         '<section class="subject' + (open ? ' is-open' : '') + '" data-subject="' + esc(subject.key) + '">' +
           '<button class="subject-head" data-act="subject" aria-expanded="' + open + '">' +
             '<span class="subject-title">' + esc(subject.title) + '</span>' +
-            '<span class="subject-meta">' + subject.count + ' 题</span>' +
             '<span class="subject-chev">' + ICON.chevronDown + '</span>' +
           '</button>' +
           '<div class="collapse"><div class="collapse-inner"><div class="card">' +
@@ -4227,7 +4852,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (act === 'remove-mistake') {
       var key = node.dataset.key;
       mistakes = mistakes.filter(function (rec) { return rec.k !== key; });
-      saveMistakes();
+      commitMistakes();
       renderMistakes();
       renderMistakeEntry();
       toast('已移出错题集');
@@ -4247,7 +4872,7 @@ pre.code code { font-family: inherit; white-space: pre; }
           { label: '取消' },
           { label: '清空', kind: 'danger', onSelect: function () {
             mistakes = [];
-            saveMistakes();
+            commitMistakes();
             renderMistakes();
             renderMistakeEntry();
             toast('错题集已清空');
@@ -4297,6 +4922,53 @@ pre.code code { font-family: inherit; white-space: pre; }
   });
 
   els.themeBtn.addEventListener('click', switchTheme);
+
+  /* 数据同步 */
+  els.syncOpen.addEventListener('click', openSyncModal);
+  els.syncMask.addEventListener('click', closeSyncModal);
+  els.syncClose.addEventListener('click', closeSyncModal);
+
+  ['syncGist', 'syncToken', 'syncFilename'].forEach(function (key) {
+    els[key].addEventListener('input', persistSyncForm);
+  });
+
+  els.syncAuto.addEventListener('change', function () {
+    persistSyncForm();
+    if (els.syncAuto.checked && !syncBusy) scheduleAutoSync(0);
+  });
+
+  els.syncNow.addEventListener('click', function () {
+    persistSyncForm();
+    if (!syncConfigured()) { toast('请先填写 Gist ID、访问令牌与文件名'); return; }
+    runSync().then(function (res) {
+      if (res.action === 'pull') toast('已从云端更新');
+      else if (res.action === 'push') toast('已同步到云端');
+      else if (res.action === 'merge') toast('已合并并同步');
+      else toast('已是最新');
+    }, function (err) {
+      toast('同步失败：' + (err && err.message ? err.message : '未知错误'));
+    });
+  });
+
+  els.syncTest.addEventListener('click', function () {
+    persistSyncForm();
+    if (!syncConfigured()) { toast('请先填写 Gist ID、访问令牌与文件名'); return; }
+    if (syncBusy) return;
+    syncBusy = 'test';
+    renderSyncUI();
+    testSyncConnection().then(function (res) {
+      syncBusy = '';
+      renderSyncUI();
+      var time = res.updatedAt ? formatSyncTime(Date.parse(res.updatedAt)) : '';
+      toast(res.hasData
+        ? '连接正常，云端已有数据' + (time ? '（' + time + '）' : '')
+        : '连接正常，云端暂无数据');
+    }, function (err) {
+      syncBusy = '';
+      renderSyncUI();
+      toast('连接失败：' + (err && err.message ? err.message : '未知错误'));
+    });
+  });
 
   /* 顶栏收起 */
   var lastTop = 0;
@@ -4373,7 +5045,7 @@ pre.code code { font-family: inherit; white-space: pre; }
       var keys = (state.result && state.result.reviewRemovable) || [];
       if (!keys.length) return;
       mistakes = mistakes.filter(function (rec) { return keys.indexOf(rec.k) === -1; });
-      saveMistakes();
+      commitMistakes();
       renderMistakeEntry();
       state.result.reviewRemovable = [];
       actionNode.textContent = '已移出 ' + keys.length + ' 题';
@@ -4464,6 +5136,7 @@ pre.code code { font-family: inherit; white-space: pre; }
   /* ---------------- 键盘 ---------------- */
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
+      if (!els.syncModal.hidden) { closeSyncModal(); return; }
       if (!els.detail.hidden) { closeDetail(); return; }
       if (!els.search.hidden) { closeSearch(); return; }
       if (!els.cardWrap.hidden) { closeAnswerCard(); return; }
@@ -4517,6 +5190,8 @@ pre.code code { font-family: inherit; white-space: pre; }
   if (LIBRARY.length) saveMistakes();
   renderHome();
   renderMistakeEntry();
+  renderSyncUI();
+  if (autoSyncEnabled()) scheduleAutoSync(450);
   els.modeSeg.dataset.mode = state.mode;
   $$('.seg-item', els.modeSeg).forEach(function (item) {
     var on = item.dataset.mode === state.mode;
