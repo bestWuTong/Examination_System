@@ -1974,6 +1974,71 @@ pre.code code { font-family: inherit; white-space: pre; }
   word-break: break-word;
 }
 
+.wk-ans {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.wk-ans > i {
+  flex: 0 0 auto;
+  padding-top: 1px;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--label-3);
+}
+
+.wk-ans-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.wk-ans-lines b {
+  font-weight: 600;
+  color: var(--green);
+  word-break: break-word;
+}
+
+.wk-ans-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 12px 5px 13px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform .3s var(--spring);
+}
+
+.wk-ans-toggle:active { transform: scale(.94); }
+.wk-ans-toggle svg { transition: transform .35s var(--spring); }
+.wk-ans-short.is-open .wk-ans-toggle svg { transform: rotate(180deg); }
+
+.wk-ans-short.is-open .wk-ans-body { display: block; }
+
+.wk-ans-body {
+  display: none;
+  margin-top: 9px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--fill-solid);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--label-2);
+}
+
+.wk-ans-body .tx + .tx { margin-top: 6px; }
+.wk-ans-body pre.code { background: var(--card); font-size: 12px; margin: 8px 0; }
+
 .wk-meta {
   margin-top: 6px;
   font-size: 12px;
@@ -3752,11 +3817,35 @@ pre.code code { font-family: inherit; white-space: pre; }
     return subjects;
   }
 
+  function mistakeAnswer(row) {
+    if (row.group.type === 'short') {
+      return '<div class="wk-ans-short">' +
+        '<button class="wk-ans-toggle" data-act="toggle-wk-answer" aria-expanded="false">' +
+          '<span class="wk-ans-label">查看答案</span>' + ICON.chevronDown +
+        '</button>' +
+        '<div class="wk-ans-body">' + renderAnswer(row.item.a) + '</div>' +
+      '</div>';
+    }
+
+    var lines = searchAnswer(row);
+    if (!lines.length) return '';
+    var text = row.group.type === 'blank' ? lines.join('、') : null;
+    return '<div class="wk-ans">' +
+      '<i>正确答案</i>' +
+      '<span class="wk-ans-lines">' +
+        (text !== null
+          ? '<b>' + esc(text) + '</b>'
+          : lines.map(function (line) { return '<b>' + esc(line) + '</b>'; }).join('')) +
+      '</span>' +
+    '</div>';
+  }
+
   function mistakeRow(row) {
     var rec = row.rec;
     return '<div class="wk-row">' +
       '<div class="wk-main">' +
         '<div class="wk-q">' + inline(row.item.q) + '</div>' +
+        mistakeAnswer(row) +
         '<div class="wk-meta">错 ' + rec.wrong + ' 次' +
           (rec.right ? ' · 对 ' + rec.right + ' 次' : '') +
           ' · ' + dateLabel(rec.last) + '</div>' +
@@ -4896,6 +4985,16 @@ pre.code code { font-family: inherit; white-space: pre; }
       renderMistakes();
       renderMistakeEntry();
       toast('已移出错题集');
+      return;
+    }
+
+    if (act === 'toggle-wk-answer') {
+      var wrap = node.closest('.wk-ans-short');
+      if (!wrap) return;
+      var open = wrap.classList.toggle('is-open');
+      node.setAttribute('aria-expanded', String(open));
+      var label = $('.wk-ans-label', node);
+      if (label) label.textContent = open ? '收起答案' : '查看答案';
       return;
     }
 
