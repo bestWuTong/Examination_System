@@ -2089,8 +2089,15 @@ pre.code code { font-family: inherit; white-space: pre; }
 }
 .r-sec-title i { font-style: normal; font-size: 12px; color: var(--label-3); font-variant-numeric: tabular-nums; }
 
-.qa { padding: 18px 20px; }
-.qa + .qa { border-top: .5px solid var(--sep); }
+/* 阅读 / 题目详情：每道题一张独立的圆角卡片，卡片之间留空隙 */
+.qa {
+  padding: 13px 15px;
+  background: var(--card);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 .5px var(--card-edge);
+  overflow: hidden;
+}
+.qa + .qa { margin-top: 12px; }
 
 .qa-q { display: flex; gap: 10px; align-items: flex-start; }
 
@@ -2158,8 +2165,8 @@ pre.code code { font-family: inherit; white-space: pre; }
 .qa-answer .answer-body { font-size: 14.5px; color: var(--label-2); }
 .qa-answer pre.code { background: var(--card); font-size: 12px; }
 
-/* 题目详情 / 阅读：题号独占一行，题干与答案同宽；答案去左边框与缩进，用横线与题目分隔。 */
-.qa { padding: 13px 15px; }
+/* 题目详情 / 阅读：题号独占一行，题干与答案同宽；答案去左边框与缩进，用横线与题目分隔，
+   灰底答案/解析向下撑满到单题卡片边缘（圆角由 .qa 的 overflow:hidden 裁出）。 */
 .qa-q { flex-direction: column; gap: 5px; }
 .qa-q .qa-num { min-width: 0; font-size: 12px; padding-top: 0; }
 .qa-q > div { flex: none; line-height: 1.55; }
@@ -3961,7 +3968,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     if (!entry) return;
     var prefix = LIBRARY.length > 1 ? entry.subject.title + ' · ' : '';
     els.detailMeta.textContent = prefix + entry.group.title + ' · 第 ' + (entry.index + 1) + ' 题';
-    els.detailBody.innerHTML = '<div class="card">' + readerItem(entry.item, entry.group, entry.index) + '</div>';
+    els.detailBody.innerHTML = readerItem(entry.item, entry.group, entry.index);
     openOverlay(els.detail);
     var scroll = $('.detail-scroll', els.detail);
     if (scroll) scroll.scrollTop = 0;
@@ -4705,7 +4712,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     els.readerBody.innerHTML = groups.map(function (g) {
       return '<section class="r-sec">' +
         (showHead ? '<h2 class="r-sec-title"><span>' + esc(g.title) + '</span><i>' + g.items.length + '</i></h2>' : '') +
-        '<div class="card">' + g.items.map(function (item, i) { return readerItem(item, g, i); }).join('') + '</div>' +
+        g.items.map(function (item, i) { return readerItem(item, g, i); }).join('') +
       '</section>';
     }).join('');
 
