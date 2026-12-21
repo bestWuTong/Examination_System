@@ -78,15 +78,18 @@ def section_of(title):
 
 
 def iter_blocks(document):
+    """逐个产出正文块。indented 表示段落是否有左缩进（答案区里的编号行都缩进，
+    题干顶格，用来区分「参考答案里的 1. 2. 编号」和真正的下一题题号）。"""
     for child in document.element.body.iterchildren():
         if child.tag.endswith("}p"):
-            yield "p", Paragraph(child, document).text
+            paragraph = Paragraph(child, document)
+            yield "p", paragraph.text, bool(paragraph.paragraph_format.left_indent)
         elif child.tag.endswith("}tbl"):
             table = Table(child, document)
             cells = []
             for row in table.rows:
                 cells.append("\t".join(c.text for c in row.cells))
-            yield "code", "\n".join(cells)
+            yield "code", "\n".join(cells), False
 
 
 def clean(text):
@@ -223,7 +226,7 @@ def parse_document(path, warnings):
                 group["items"].append(item)
         raw = None
 
-    for kind, text in iter_blocks(document):
+    for kind, text, indented in iter_blocks(document):
         if kind == "code":
             text = keep_code(text)
         else:
@@ -267,7 +270,7 @@ def parse_document(path, warnings):
                 continue
 
         q = Q_RE.match(text) if kind == "p" else None
-        if group is not None and q and int(q.group(1)) == expect_no and mode != "ref":
+        if group is not None and q and not indented and int(q.group(1)) == expect_no and mode != "ref":
             close_question()
             raw = {"stem": [q.group(2).strip()], "options": [], "answer": "", "ref": [], "explain": []}
             mode = "stem"
@@ -283,10 +286,10 @@ def parse_document(path, warnings):
                     raw["explain"].append(text)
             continue
 
-        # 参考答案里的正文可能是「1. ...」这类编号，优先按引用内容处理
+        # 参考答案里的正文可能是「1. ...」这类编号（缩进），只有顶格的题号才算下一题
         if mode == "ref":
             q2 = Q_RE.match(text)
-            if group is not None and q2 and int(q2.group(1)) == expect_no:
+            if group is not None and q2 and not indented and int(q2.group(1)) == expect_no:
                 close_question()
                 raw = {"stem": [q2.group(2).strip()], "options": [], "answer": "", "ref": [], "explain": []}
                 mode = "stem"

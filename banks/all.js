@@ -619,8 +619,8 @@ ExamLibrary.add({
             },
             {
               q: "在Servlet中，通过______对象的getSession()方法可以获取或创建Session对象。",
-              a: [["HttpServletRequest"]],
-              e: "通过 request.getSession() 获取当前会话，不存在时创建；request 即 HttpServletRequest 对象。",
+              a: [["request"]],
+              e: "在Servlet中，HttpServletRequest对象提供了getSession()方法，用于获取当前请求关联的Session对象。若Session不存在，参数为true时会创建新Session（默认），参数为false时返回null。",
             },
             {
               q: "MyBatis的Mapper接口中，方法名必须与XML中的______属性一致。",
@@ -706,107 +706,107 @@ ExamLibrary.add({
             },
             {
               q: "描述数据库连接池的三大优势及基本原理。",
-              a: "基本原理：系统初始化时预先创建一定数量的数据库连接放入池中；应用需要连接时从池中获取，使用完毕后归还池中复用，不再每次新建、销毁连接；池可配置最大连接数、空闲回收与超时时间等。\n三大优势：\n① 提升访问性能：连接可复用，避免频繁创建和销毁连接的开销，响应更快。\n② 控制资源占用：统一管理连接数量，防止连接过多耗尽数据库资源。\n③ 便于统一管理与维护：可集中配置、监控连接状态和进行故障处理。",
+              a: "优势：\n1. 减少连接创建/销毁开销\n2. 统一管理连接数避免耗尽\n3. 支持事务隔离级别配置\n原理：数据库连接池在应用程序启动时创建一定数量的数据库连接，并将这些连接保存在池中。当应用程序需要访问数据库时，它会从池中获取一个现有的连接，而不是创建一个新的连接。使用完毕后，连接被返回到池中，以供后续请求重用。如果池中没有可用连接，并且当前连接数未达到最大值，连接池可以创建新的连接。",
             },
             {
               q: "请简述Spring Boot相比传统SSM框架的优势（至少写出4点），并解释“约定优于配置”的核心思想。",
-              a: "优势：\n① 自动配置：根据引入的依赖自动装配 Bean，省去大量 XML 配置。\n② 内嵌 Web 容器（Tomcat/Jetty/Undertow），可直接 java -jar 运行，无需单独部署外置容器。\n③ 起步依赖（Starter）：按场景聚合依赖与版本，避免版本冲突。\n④ 提供 Actuator 等生产级监控与运维指标，开箱即用、快速搭建项目。\n约定优于配置：框架对常见场景提供默认约定（如静态资源目录、模板目录、包扫描位置等），开发者遵循约定即可，无需再显式配置；只有需要偏离默认约定时才自定义配置，从而减少配置工作量。",
+              a: "Spring Boot优势（8分，每点2分，答出4点即满分）：\n1. 自动配置：根据依赖自动配置，无需手动编写大量XML；\n2. 起步依赖：通过 starter 一键引入全套依赖，无需纠结版本；\n3. 内嵌容器：直接运行 main 方法启动Web服务，无需部署到外置Tomcat；\n4. Actuator监控：提供生产级的健康检查、监控端点；\n5. 简化部署：打包成可执行的Jar包，java -jar 即可运行；\n6. 多环境配置：通过 application-{profile}.yml 轻松切换环境。\n“约定优于配置”思想（2分）：\n1. 框架提供默认配置和约定的项目结构（如启动类在根包、静态资源在 static 目录），开发者遵循约定即可，只在需要时才进行自定义配置，从而大幅减少配置工作量。",
             },
             {
               q: "简述Cookie和Session的区别（至少2点）。",
-              a: "① 存储位置：Cookie 存储在客户端浏览器；Session 存储在服务器端。\n② 数据类型：Cookie 只能存储字符串；Session 可存储任意 Java 对象。\n③ 安全性：Session 在服务器端更安全；Cookie 在客户端可被查看、篡改。\n④ 依赖关系：Session 通常依赖 Cookie 传递 JSESSIONID 标识会话。",
+              a: "Cookie存客户端，Session存服务器端，这是两者最核心的区别。\n（1）存储位置：Cookie在浏览器本地，Session在服务器\n（2）容量：Cookie单个不超4KB，Session无硬性限制\n（3）安全性：Cookie可被查看篡改，Session数据不可见\n（4）依赖关系：Session靠Cookie传SessionID识别用户",
             },
             {
               q: "简述Spring Boot相比传统SSM框架的两个主要优势。",
-              a: "① 自动配置与起步依赖，大幅简化 XML 配置和依赖管理，开箱即用。\n② 内嵌 Web 容器，可打包成可执行 jar 直接运行，部署更简单。",
+              a: "Spring Boot优势：\n1. 自动配置：根据依赖自动配置，无需手动编写大量XML；\n2. 起步依赖：通过starter一键引入全套依赖，无需纠结版本；\n3. 内嵌容器：直接运行main方法启动Web服务，无需部署到外置Tomcat；\n4. Actuator监控：提供生产级的健康检查、监控端点；\n5. 简化部署：打包成可执行的Jar包，java -jar即可运行；\n6. 多环境配置",
             },
             {
               q: "请写出Spring MVC中接收前端参数的3种方式（用注解说明）。",
-              a: "① @RequestParam：获取查询参数/表单参数，如 @RequestParam(\"name\") String name。\n② @PathVariable：获取 URL 路径中的变量，如 @GetMapping(\"/user/{id}\") 中 @PathVariable Integer id。\n③ @RequestBody：接收 JSON 格式请求体并绑定到 Java 对象，如 @RequestBody User user。",
+              a: "@RequestParam：获取请求参数\n@PathVariable：获取URL路径变量\n@RequestBody：获取JSON请求体\n@ModelAttribute：将请求参数绑定到对象",
             },
             {
               q: "基于Spring + MyBatis，实现一个“新增用户”的DAO层方法。要求：1. 写出 UserMapper.xml 中 <insert> 标签的配置；2. 写出对应的Mapper接口方法声明；3. 说明 useGeneratedKeys=\"true\" 的作用。",
-              a: "（1）UserMapper.xml 配置：\n```\n<insert id=\"insertUser\" parameterType=\"User\"\n        useGeneratedKeys=\"true\" keyProperty=\"id\">\n    insert into user(username, password) values(#{username}, #{password})\n</insert>\n```\n（2）Mapper 接口方法声明：\n```\nint insertUser(User user);\n```\n（3）useGeneratedKeys=\"true\" 的作用：开启使用数据库自动生成的主键，插入成功后将自增主键回填到传入对象 keyProperty 指定的属性（如 id）中。",
+              a: "（1）\n```\n<!-- UserMapper.xml -->\n<mapper namespace=\"com.example.mapper.UserMapper\">\n\n    <!-- 4分：insert标签 + id正确 + parameterType正确 + useGeneratedKeys配置 -->\n    <insert id=\"insertUser\" parameterType=\"com.example.entity.User\" useGeneratedKeys=\"true\" keyProperty=\"id\">\n        INSERT INTO user (username, password, email)\n        VALUES (#{username}, #{password}, #{email})\n    </insert>\n\n</mapper>\n```\n（2）\n```\npublic interface UserMapper {\n    // 3分：方法名一致 + 参数正确 + 返回值正确\n    int insertUser(User user);\n}\n```\n（3）useGeneratedKeys=\"true\" 表示启用数据库自动生成主键的功能（1.5分），配合 keyProperty=\"id\" 可以将数据库生成的自增主键值回填到传入的实体对象的id属性中（1.5分），方便后续业务使用该ID。",
             },
             {
               q: "编写一个用户登录的Servlet（LoginServlet），要求：1. 使用 @WebServlet(\"/login\") 注解配置映射路径；2. 在 doPost() 方法中接收 username 和 password 参数；3. 校验用户名是否为 \"admin\"、密码是否为 \"123\"；4. 验证成功时，将用户名存入 session，并重定向到 /welcome.jsp；5. 验证失败时，通过请求转发到 /login.jsp，并携带错误信息“用户名或密码错误”。",
-              a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport javax.servlet.http.HttpSession;\nimport java.io.IOException;\n\n@WebServlet(\"/login\")\npublic class LoginServlet extends HttpServlet {\n    @Override\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        request.setCharacterEncoding(\"utf-8\");\n        String username = request.getParameter(\"username\");\n        String password = request.getParameter(\"password\");\n        if (\"admin\".equals(username) && \"123\".equals(password)) {\n            HttpSession session = request.getSession();\n            session.setAttribute(\"username\", username);\n            response.sendRedirect(\"/welcome.jsp\");\n        } else {\n            request.setAttribute(\"msg\", \"用户名或密码错误\");\n            request.getRequestDispatcher(\"/login.jsp\").forward(request, response);\n        }\n    }\n}\n```",
+              a: "```\n@WebServlet(\"/login\") // 1分\npublic class LoginServlet extends HttpServlet {\n    @Override\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n        throws ServletException, IOException {\n\n        // 接收参数（2分）\n        String username = request.getParameter(\"username\");\n        String password = request.getParameter(\"password\");\n\n        // 校验用户名密码（3分）\n        if (\"admin\".equals(username) && \"123\".equals(password)) {\n            // 验证成功：存入session，重定向（2分）\n            request.getSession().setAttribute(\"loginUser\", username);\n            response.sendRedirect(request.getContextPath() + \"/welcome.jsp\");\n        } else {\n            // 验证失败：转发并携带错误信息（2分）\n            request.setAttribute(\"errorMsg\", \"用户名或密码错误\");\n            request.getRequestDispatcher(\"/login.jsp\").forward(request, response);\n        }\n    }\n}\n```",
             },
             {
               q: "简述MyBatis中Mapper接口开发的基本步骤（至少3步）。",
-              a: "① 编写 Mapper 接口（如 UserMapper），定义数据访问方法，方法名与 XML 中 SQL 语句的 id 对应。\n② 编写对应的 Mapper XML 映射文件，namespace 绑定接口全限定名，配置 SQL 语句（select/insert/update/delete）。\n③ 在配置中扫描 Mapper 接口与 XML（如 @MapperScan 或 mybatis.mapper-locations）。\n④ 业务层通过 @Autowired 注入 Mapper 接口，由 MyBatis 生成代理对象执行 SQL。",
+              a: "编写实体类（JavaBean），对应数据库表结构\n编写Mapper接口，定义数据库操作方法\n编写Mapper XML文件，在<mapper>标签中编写SQL语句，namespace指向Mapper接口的全限定名，id与方法名一致\n其他可接受答案：在Spring Boot中配置@MapperScan扫描路径、在MyBatis核心配置文件中注册Mapper等",
             },
             {
               q: "编写一个Servlet（LogoutServlet），实现用户退出登录功能。要求：1. 使用 @WebServlet(\"/logout\") 注解；2. 在 doGet() 方法中获取当前 session；3. 如果 session 不为空，调用 invalidate() 方法销毁 session；4. 重定向到登录页面 /login.jsp。",
-              a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport javax.servlet.http.HttpSession;\nimport java.io.IOException;\n\n@WebServlet(\"/logout\")\npublic class LogoutServlet extends HttpServlet {\n    @Override\n    protected void doGet(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        HttpSession session = request.getSession(false);\n        if (session != null) {\n            session.invalidate();\n        }\n        response.sendRedirect(\"/login.jsp\");\n    }\n}\n```",
+              a: "```\n@WebServlet(\"/logout\") // 1分\npublic class LogoutServlet extends HttpServlet {\n    @Override\n    protected void doGet(HttpServletRequest request, HttpServletResponse response)\n        throws ServletException, IOException {\n\n        // 获取当前session（3分），参数false表示如果session不存在则返回null\n        HttpSession session = request.getSession(false);\n\n        // 判断session是否为空（3分）\n        if (session != null) {\n            // 销毁session（3分）\n            session.invalidate();\n        }\n        // 重定向到登录页（3分）\n        response.sendRedirect(request.getContextPath() + \"/login.jsp\");\n    }\n}\n```",
             },
             {
               q: "请写出Spring Boot中 application.yml 配置文件的3个常见配置项及其作用。",
-              a: "① server.port：配置内嵌 Web 容器的启动端口，如 server.port: 8080。\n② spring.datasource：配置数据库连接信息（url、username、password、driver-class-name）。\n③ spring.profiles.active：激活指定的环境配置（如 dev / prod）。",
+              a: "server.port：修改内嵌Tomcat的启动端口号\nspring.datasource.url：配置数据库连接地址\nspring.profiles.active：激活指定的环境配置文件\n也可以写：spring.datasource.username（数据库用户名）、spring.datasource.password（数据库密码）、logging.level（日志级别）、spring.thymeleaf.prefix（模板路径前缀）等。",
             },
             {
               q: "简述Spring IoC（控制反转）的核心思想，并说明 @Autowired 的作用。",
-              a: "IoC（控制反转）：对象的创建、依赖和生命周期不再由程序主动 new 管理，而是反转交给 Spring 容器统一管理；容器负责创建 Bean 并注入到需要的地方，从而降低类之间的耦合度。\n@Autowired：用于自动完成依赖注入，按类型从 Spring 容器中匹配并注入对应的 Bean。",
+              a: "IoC核心思想：将对象的创建和依赖关系的管理交给Spring容器来完成，而不是由程序员在代码中主动使用new关键字创建对象。程序运行时，容器动态地将依赖对象注入到需要的地方。\n@Autowired的作用：@Autowired是Spring的自动注入注解，用于标记需要被注入的依赖。当Spring容器扫描到该注解时，会自动从容器中查找匹配类型的Bean，并注入到当前对象的属性、构造方法或setter方法中。",
             },
             {
               q: "基于Spring + MyBatis，实现一个“删除用户”的DAO层方法。要求：1. 写出 UserMapper.xml 中 <delete> 标签的配置；2. 写出对应的Mapper接口方法声明；3. 说明该接口方法在Service层如何被调用。",
-              a: "（1）UserMapper.xml 配置：\n```\n<delete id=\"deleteUserById\" parameterType=\"Integer\">\n    delete from user where id = #{id}\n</delete>\n```\n（2）Mapper 接口方法声明：\n```\nint deleteUserById(Integer id);\n```\n（3）Service 层调用：在 Service 类中通过 @Autowired 注入 UserMapper，方法内调用 mapper.deleteUserById(id) 执行删除，返回受影响行数。\n```\n@Service\npublic class UserServiceImpl implements UserService {\n    @Autowired\n    private UserMapper userMapper;\n\n    @Override\n    public int deleteUser(Integer id) {\n        return userMapper.deleteUserById(id);\n    }\n}\n```",
+              a: "（1）\n```\n<!-- UserMapper.xml -->\n<mapper namespace=\"com.example.mapper.UserMapper\">\n\n    <!-- 4分：delete标签 + id正确 + parameterType正确 + SQL正确 -->\n    <delete id=\"deleteUserById\" parameterType=\"long\">\n        DELETE FROM user WHERE id = #{id}\n    </delete>\n\n</mapper>\n```\n（2）\n```\npublic interface UserMapper {\n    // 3分：方法名一致 + 参数正确 + 返回值正确\n    int deleteUserById(Long id);\n}\n```\n（3）在Service层通过@Autowired注解将Mapper接口注入为成员变量（1.5分），然后在业务方法中直接调用该接口的方法，如：\n```\n@Service\npublic class UserService {\n    @Autowired\n    private UserMapper userMapper;\n\n    public boolean deleteUser(Long id) {\n        return userMapper.deleteUserById(id) > 0; // 调用Mapper方法（1.5分）\n    }\n}\n```",
             },
             {
               q: "简述什么是MVC设计模式。",
-              a: "MVC（Model-View-Controller）是一种分层设计模式，将应用分为三层：Model（模型）封装业务数据与业务逻辑；View（视图）负责数据展示与页面渲染；Controller（控制器）接收请求、调用模型处理业务、选择视图返回结果。三层职责分离，便于维护、扩展和分工协作。",
+              a: "MVC模式（Model-View-Controller）是一种常见的软件设计模式，用于将应用程序的逻辑、用户界面和数据分离为三个组件。这种模式的主要目的是实现关注点分离，使得开发和维护更加清晰和简单。\nModel（模型）：代表应用程序的数据和业务逻辑。Model组件负责处理数据存储、处理和验证，以及与外部数据源进行交互。例如，在一个学生管理系统中，Model可能包含学生的姓名、学号等信息，并提供相应的方法来操作这些数据。\nView（视图）：表示用户界面。View组件负责显示数据、处理用户输入以及呈现Model组件的状态。例如，在学生管理系统中，View可能是一个网页，用于显示学生的详细信息。\nController（控制器）：用于管理用户与应用程序的交互。Controller组件负责接收用户输入、更新Model组件的状态以及将更新后的状态显示在View组件上。例如，在学生管理系统中，Controller可能处理用户的添加、删除学生的请求，并更新Model和View。",
             },
             {
               q: "简述Servlet中forward与redirect的区别。",
-              a: "① 本质与请求次数：forward 是服务器内部转发，只产生 1 次请求，浏览器地址栏 URL 不变；redirect（sendRedirect）是重定向，浏览器发起新请求，共 2 次请求，地址栏 URL 改变。\n② 数据传递：forward 可通过 request 域传递数据；redirect 无法使用 request 传递数据（可借助 session 或 URL 带参）。\n③ 行为方向：forward 由服务器内部完成跳转；redirect 由服务器通知浏览器重新发起请求。",
+              a: "forward（请求转发）和redirect（重定向）的主要区别如下：\n1.跳转方式：forward是服务器内部跳转，客户端浏览器地址栏不变；redirect是服务器通知客户端重新请求新地址，地址栏会显示新URL。\n2.请求次数：forward只需1次请求；redirect需2次请求（第一次请求返回302状态码及新URL，客户端再次请求新URL）。\n3.数据共享：forward共享同一次request和response对象，可通过request.setAttribute()传递数据；redirect两次请求是独立的，无法共享request数据，需通过URL参数、Session等方式传递。\n4.跳转范围：forward只能跳转到当前Web应用内部资源；redirect可以跳转到任意URL（包括外部域名）。",
             },
             {
               q: "简述MyBatis中 resultType 和 resultMap 的区别。",
-              a: "① resultType：直接指定结果集映射的类型（类全限定名或别名），适用于字段名与实体属性名一致、自动映射的简单查询，把列值按同名赋给属性。\n② resultMap：自定义结果映射，通过 <id>/<result> 显式指定列与属性的对应关系，可解决属性名与列名不一致、类型转换、一对多/一对一关联等复杂映射问题。\n③ 关系：resultMap 灵活度更高、配置更复杂；resultType 写法简单，依赖自动映射。一条 <select> 语句中二者只能使用其一。",
+              a: "使用场景：resultType适用于实体类属性名与数据库表字段名完全一致的情况，自动映射；resultMap适用于属性名与字段名不一致，或需要进行复杂关联查询（一对一、一对多）映射的情况\n配置复杂度：resultType只需指定返回类型全限定名；resultMap需要手动配置<resultMap>子标签（如<id>、<result>、<association>、<collection>）",
             },
             {
               q: "基于Spring + MyBatis，实现一个“更新用户”的DAO层方法。要求：1. 写出 UserMapper.xml 中 <update> 标签的配置；2. 写出对应的Mapper接口方法声明；3. 说明 <set> 标签在动态更新中的作用。",
-              a: "（1）UserMapper.xml 配置（含动态 <set>）：\n```\n<update id=\"updateUser\" parameterType=\"User\">\n    update user\n    <set>\n        <if test=\"username != null\">username = #{username},</if>\n        <if test=\"password != null\">password = #{password},</if>\n        <if test=\"email != null\">email = #{email}</if>\n    </set>\n    where id = #{id}\n</update>\n```\n（2）Mapper 接口方法声明：\n```\nint updateUser(User user);\n```\n（3）<set> 标签作用：用于动态生成 UPDATE 语句的 SET 子句，自动去除最后一个条件后面多余的逗号；只把条件成立（非空）的字段拼进 SQL，未传字段不参与更新，避免把未赋值属性更新为 null。",
+              a: "1） Mapper XML配置（4分）：\n```\n<!-- UserMapper.xml -->\n<mapper namespace=\"com.example.mapper.UserMapper\">\n\n    <!-- 4分：update标签 + id正确 + parameterType正确 + <set>或SQL正确 -->\n    <update id=\"updateUser\" parameterType=\"com.example.entity.User\">\n        UPDATE user\n        <set>\n            <if test=\"username != null\">username = #{username},</if>\n            <if test=\"password != null\">password = #{password},</if>\n            <if test=\"email != null\">email = #{email}</if>\n        </set>\n        WHERE id = #{id}\n    </update>\n\n</mapper>\n```\n(2) Mapper接口方法声明（3分）：\n```\npublic interface UserMapper {\n    // 3分：方法名一致 + 参数正确 + 返回值正确\n    int updateUser(User user);\n}\n```\n（3）说明<set>标签在动态更新中的作用（3分）：\n<set>标签用于动态生成UPDATE语句中的SET子句（1分）。它会自动去除末尾多余的逗号（1分），并且配合内部的<if>标签，可以实现只更新非空字段的效果，避免将字段更新为null（1分）。",
             },
             {
               q: "JSP和Servlet在Web开发中的分工是什么？请结合一个实际例子说明它们是如何协同工作的。",
-              a: "分工：Servlet 是控制器（后端），负责接收请求、调用业务逻辑、处理数据并把结果放入作用域；JSP 是视图（前端），负责渲染页面、展示数据。Servlet 不直接生成 HTML，JSP 不写业务处理逻辑，体现 MVC 分层。\n协同示例（查询用户列表）：① 浏览器请求 /userList；② UserListServlet 接收请求，调用 Service/DAO 查询得到 List<User>，存入 request 域；③ Servlet 通过 request.getRequestDispatcher(\"/showUsers.jsp\").forward(request, response) 转发到 JSP；④ showUsers.jsp 用 JSTL/EL 取出 request 中的用户列表并渲染成 HTML 返回浏览器。",
+              a: "JSP主要用于生成动态网页内容，负责视图层；Servlet主要负责处理业务逻辑，负责控制层。例如，用户提交表单到Servlet，Servlet处理数据后将结果转发给JSP页面展示。",
             },
             {
               q: "请说出Spring Boot的三个核心特性及其含义。",
-              a: "① 自动配置（Auto-Configuration）：根据类路径下的依赖自动完成 Bean 注册与配置，无需手动编写大量 XML，如引入 web 依赖后自动配置内嵌容器与 MVC。\n② 起步依赖（Starter）：把一组相关依赖打包成一个 starter 引入，只需加入对应 starter，即可自动引入配套版本的依赖集合，避免手动协调版本冲突。\n③ 内嵌容器（Embedded Container）：内置 Tomcat/Jetty/Undertow 等 Web 容器，应用打成可执行 jar 直接运行，无需单独部署外部 Web 服务器。\n补充：@SpringBootApplication 注解整合了 @EnableAutoConfiguration、@ComponentScan 与 @SpringBootConfiguration。",
+              a: "自动配置（Auto-Configuration）：Spring Boot根据项目依赖的Jar包自动配置Spring环境，无需手动编写大量XML配置文件\n起步依赖（Starter Dependencies）：通过spring-boot-starter-*依赖一键引入整套开发环境（如Web、MyBatis等），简化Maven依赖管理\n内嵌容器（Embedded Container）：Spring Boot内嵌Tomcat/Jetty等Web容器，应用可直接通过java -jar命令运行，无需部署到外置容器",
             },
             {
               q: "编写一个JSP页面 showUsers.jsp 用于展示用户列表，要求：1. 从 request 作用域获取 users 属性（类型为 List<String>）；2. 使用 JSTL 的 <c:forEach> 遍历输出每个用户；3. 如果列表为空，使用 <c:if> 显示“暂无用户”。",
-              a: "```\n<%@ page contentType=\"text/html;charset=UTF-8\" language=\"java\" %>\n<%@ taglib prefix=\"c\" uri=\"http://java.sun.com/jsp/jstl/core\" %>\n<html>\n<head><title>用户列表</title></head>\n<body>\n    <h3>用户列表</h3>\n    <c:if test=\"${empty users}\">\n        <p>暂无用户</p>\n    </c:if>\n    <c:if test=\"${not empty users}\">\n        <ul>\n            <c:forEach var=\"user\" items=\"${users}\">\n                <li>${user}</li>\n            </c:forEach>\n        </ul>\n    </c:if>\n</body>\n</html>\n```",
+              a: "```\n<%@ page contentType=\"text/html;charset=UTF-8\" language=\"java\" %>\n<%@ taglib uri=\"http://java.sun.com/jsp/jstl/core\" prefix=\"c\" %>\n\n<html>\n<head>\n    <title>用户列表</title>\n</head>\n<body>\n    <h2>用户列表</h2>\n\n    <!-- 2. 判断列表是否为空（2分） -->\n    <c:if test=\"${empty users}\">\n        <p>暂无用户</p>\n    </c:if>\n\n    <!-- 3. 遍历列表输出（4分） -->\n    <c:if test=\"${not empty users}\">\n        <ul>\n            <c:forEach items=\"${users}\" var=\"user\" >\n                <li>${user.name}</li>\n            </c:forEach>\n        </ul>\n    </c:if>\n</body>\n</html>\n```",
             },
             {
               q: "Web开发中的会话技术主要有哪两种？请对比说明它们的工作原理、存储位置及适用场景。",
-              a: "两种：Cookie 和 Session。\n① Cookie：服务器通过响应头 Set-Cookie 把键值对写给浏览器，浏览器保存，之后每次请求自动携带；存储位置在客户端浏览器；适用于保存少量、非敏感的客户端信息，如记住用户名、语言偏好、临时标识。\n② Session：服务器为每个用户创建会话对象，用 JSESSIONID（通常借助 Cookie 保存）关联用户与 Session；存储位置在服务器端；适用于保存登录状态、用户标识等敏感或较大的服务端数据。\n③ 对比：Cookie 存客户端、容量小、可被浏览器查看；Session 存服务器端、更安全、占用服务器内存，Session 依赖 Cookie 传递会话标识。",
+              a: "会话技术主要包括Cookie和Session两种。工作原理：Cookie是客户端技术，由服务器通过响应头Set-Cookie向客户端发送键值对数据，客户端保存后，每次请求时通过Cookie头将数据带回服务器；Session是服务器端技术，服务器为每个会话创建一个Session对象，通过过Cookie（默认JSESSIONID;SSIONID）或URL重写将方式将Session;SSIONID传递给客户端，客户端每次请求携带该ID，服务器通过ID找到对应的Session对象。存储位置：Cookie存储在客户端（浏览器）；Session存储在服务器端（如内存、数据库）。适用场景：Cookie适用于存储少量非敏感数据（如用户偏好、记住登录状态）；Session适用于存储敏感或大量数据（如用户登录信息）。",
             },
             {
               q: "简述请求转发（forward）和重定向（sendRedirect）的区别（至少2点）。",
-              a: "① 请求次数与地址栏：forward 是服务器内部转发，只产生 1 次请求，浏览器地址栏 URL 不变；sendRedirect 是重定向，服务器返回 302 让浏览器重新请求，共 2 次请求，地址栏 URL 改变。\n② 数据传递：forward 可通过 request 域在转发的两个资源之间共享数据；重定向是新的请求，request 域不共享，需借助 session 或 URL 带参。\n③ 行为方向：forward 由服务器内部完成跳转；重定向由服务器通知浏览器再次发起请求。",
+              a: "请求次数：请求转发是一次，重定向是两次\n地址栏变化：请求转发地址栏不变化，重定向变化\n能否在请求域共享数据：请求转发可以在一次请求中共享数据，重定向不可以\n请求转发是服务器内部行为",
             },
             {
               q: "简述Spring MVC的处理流程（至少写出3个步骤）。",
-              a: "① 请求发送到前端控制器 DispatcherServlet；\n② DispatcherServlet 通过 HandlerMapping 匹配找到对应的处理器（Controller）；\n③ HandlerAdapter 调用 Controller 中的业务方法处理请求；\n④ 控制器返回 ModelAndView；\n⑤ ViewResolver 解析视图，渲染页面返回给浏览器。",
+              a: "1. 步骤1：客户端发送请求到DispatcherServlet（前端控制器），它是Spring MVC的核心入口\n2. 步骤2：DispatcherServlet调用HandlerMapping，根据请求URL查找对应的Controller方法（Handler）\n3. 步骤3：DispatcherServlet调用HandlerAdapter适配执行Controller方法，执行业务逻辑后返回ModelAndView\n4. 步骤4：ViewResolver将逻辑视图名解析为物理视图（JSP路径）\n5. 步骤5：渲染视图并返回响应给客户端",
             },
             {
               q: "请简述Spring框架中IoC（控制反转）和DI（依赖注入）的概念。",
-              a: "IoC（控制反转）：把对象的创建、对象之间依赖关系的管理权，从业务代码交给 Spring 容器，不再由开发者手动 new 对象，实现控制权反转。\nDI（依赖注入）：是 IoC 的实现方式。Spring 容器自动给对象注入它所依赖的其他对象，不用自己主动获取依赖，降低耦合。",
+              a: "控制反转（IoC）是一种设计原则，将对象的创建和依赖管理的控制权从程序员转移到框架或容器中，从而实现解耦。在传统开发中，开发者需要手动创建对象及其依赖，导致代码紧耦合、难以维护。而通过IoC，Spring容器负责管理对象的生命周期，开发者只需声明需要的依赖。\n依赖注入（DI）是IoC的具体实现方式。它通过容器在运行时将依赖对象注入到目标对象中，避免了手动创建依赖的复杂性。Spring支持三种主要的依赖注入方式：构造器注入、Setter注入和字段注入。",
             },
             {
               q: "简述JSP中pageContext、request、session、application四个作用域的范围大小关系（从窄到宽）。",
-              a: "范围从窄到宽：pageContext < request < session < application。\n① pageContext：当前页面有效；\n② request：一次请求范围内有效（含转发）；\n③ session：同一个用户会话（浏览器会话）有效；\n④ application：整个 Web 应用运行期间，所有用户共享。",
+              a: "pageContext（最小） → request → session → application（最大）\npageContext：仅当前JSP页面有效\nrequest：一次HTTP请求（含转发）内有效\nsession：一个用户会话（多次请求）内有效\napplication：整个Web应用运行期间有效，所有用户共享",
             },
             {
               q: "基于Spring + MyBatis，实现一个“查询所有用户”的DAO层方法。要求：1. 写出UserMapper.xml中<select>标签的配置（返回所有用户）；2. 写出对应的Mapper接口方法声明；3. 说明该方法返回的集合类型在Service层如何处理。",
-              a: "（1）UserMapper.xml 配置：\n```\n<select id=\"selectAllUser\" resultType=\"com.example.entity.User\">\n    select id, username, password, email from user\n</select>\n```\n（2）Mapper 接口方法声明：\n```\nList<User> selectAllUser();\n```\n（3）Service 层处理：注入该 Mapper 后调用 selectAllUser() 获取 List<User> 集合；先判断集合是否为 null 或空（为空可直接返回空列表），再对集合做过滤、排序、分页等业务处理，最后返回给 Controller 渲染或转为 JSON 输出。",
+              a: "（1）Mapper XML配置（4分）：\n```\n<!-- UserMapper.xml -->\n<mapper namespace=\"com.example.mapper.UserMapper\">\n\n    <!-- 4分：select标签 + id正确 + resultType正确 + SQL正确 -->\n    <select id=\"selectAllUsers\" resultType=\"com.example.entity.User\">\n        SELECT id, username, password, email\n        FROM user\n    </select>\n\n</mapper>\n```\n（2）Mapper接口方法声明（3分）：\n```\npublic interface UserMapper {\n    // 3分：方法名一致 + 返回值正确（List<User>）+ 无参数\n    List<User> selectAllUsers();\n}\n```\n（3）说明该方法返回的集合类型在Service层如何处理（3分）：\nService层通过@Autowired注入UserMapper后，在业务方法中调用userMapper.selectAllUsers()得到List<User>集合（1.5分），然后可以对集合进行业务处理，如：\n1. 直接返回给Controller层\n2. 进行过滤、排序、分页等业务操作\n3. 转换为VO对象供前端展示（1.5分）",
             },
             {
               q: "编写一个Servlet（RegisterServlet），处理用户注册请求。要求：1. 使用@WebServlet(\"/register\")注解；2. 在doPost中接收username、password、email三个参数；3. 校验三个参数均不能为空，为空则转发回注册页面并携带错误信息\"请填写完整信息\"；4. 校验通过后，将用户名存入session，并重定向到 /welcome.jsp。",
-              a: "```\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\nimport javax.servlet.http.HttpServletResponse;\nimport javax.servlet.http.HttpSession;\nimport java.io.IOException;\n\n@WebServlet(\"/register\")\npublic class RegisterServlet extends HttpServlet {\n    @Override\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        String username = request.getParameter(\"username\");\n        String password = request.getParameter(\"password\");\n        String email = request.getParameter(\"email\");\n\n        if (username == null || username.trim().isEmpty()\n                || password == null || password.trim().isEmpty()\n                || email == null || email.trim().isEmpty()) {\n            request.setAttribute(\"msg\", \"请填写完整信息\");\n            request.getRequestDispatcher(\"register.jsp\").forward(request, response);\n            return;\n        }\n\n        HttpSession session = request.getSession();\n        session.setAttribute(\"username\", username);\n        response.sendRedirect(\"/welcome.jsp\");\n    }\n}\n```",
+              a: "```\n@WebServlet(\"/register\") // 1分\npublic class RegisterServlet extends HttpServlet {\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        request.setCharacterEncoding(\"UTF-8\"); // 2分\n        String username = request.getParameter(\"username\");\n        String password = request.getParameter(\"password\");\n        String email = request.getParameter(\"email\");\n        if (username == null || username.trim().isEmpty() || // 3分\n            password == null || password.trim().isEmpty() ||\n            email == null || email.trim().isEmpty()) {\n            request.setAttribute(\"errorMsg\", \"请填写完整信息\");\n            request.getRequestDispatcher(\"/register.jsp\").forward(request, response);\n            return;\n        }\n        request.getSession().setAttribute(\"username\", username); // 2分\n        response.sendRedirect(request.getContextPath() + \"/welcome.jsp\"); // 2分\n    }\n}\n```",
             },
           ]
         },
