@@ -335,6 +335,19 @@ def ascii_key(text, fallback):
     return fallback
 
 
+# 纯中文科目名没有英文字母可提取，显式指定稳定的英文 key。
+SUBJECT_KEYS = {
+    "机器学习": "ml",
+}
+
+# 首页科目顺序（按科目 key）；未列出的排在最后，按目录名排序。
+SUBJECT_ORDER = ["android", "web", "ml"]
+
+
+def subject_key(name):
+    return SUBJECT_KEYS.get(name) or ascii_key(name, "subject")
+
+
 def dump_string(value):
     return json.dumps(value, ensure_ascii=False)
 
@@ -396,7 +409,7 @@ def build_subject(subject_dir):
     warnings = []
     parsed = []
     files = sorted(f for f in os.listdir(subject_dir) if f.lower().endswith(".docx") and not f.startswith("~$"))
-    key = ascii_key(name, "subject")
+    key = subject_key(name)
 
     for filename in files:
         groups = parse_document(os.path.join(subject_dir, filename), warnings)
@@ -466,8 +479,14 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
     subjects = sorted(
-        d for d in os.listdir(SRC_DIR)
-        if os.path.isdir(os.path.join(SRC_DIR, d))
+        (
+            d for d in os.listdir(SRC_DIR)
+            if os.path.isdir(os.path.join(SRC_DIR, d))
+        ),
+        key=lambda d: (
+            SUBJECT_ORDER.index(subject_key(d)) if subject_key(d) in SUBJECT_ORDER else len(SUBJECT_ORDER),
+            d,
+        ),
     )
     if not subjects:
         sys.exit("原始题库中没有科目目录")

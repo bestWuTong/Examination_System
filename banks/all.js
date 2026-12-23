@@ -1,9 +1,469 @@
 /* ==========================================================================
-   题库数据 · 2 个科目 / 10 个题库 / 258 题
+   题库数据 · 3 个科目 / 12 个题库 / 296 题
    由 tools/build_banks.py 从「原始题库」自动生成，请勿手工编辑。
    更新方式：修改「原始题库」中的 docx，再运行 python tools/build_banks.py
    ========================================================================== */
 
+
+/* ------------------------------------------------------------------------
+   移动端系统开发（Android） · 5 个题库 · 96 题
+   ------------------------------------------------------------------------ */
+
+ExamLibrary.add({
+  key: "android",
+  title: "移动端系统开发（Android）",
+  banks: [
+    {
+      id: "android-single", title: "单选题", count: 45,
+      groups: [
+        {
+          id: "android-single", type: "single",
+          title: "单选题", count: 45,
+          items: [
+            {
+              q: "Android 四大组件不包括下面哪一项",
+              o: ["Activity", "Service", "BroadcastReceiver", "Window"],
+              a: "D",
+              e: "Android 四大组件为 Activity、Service、BroadcastReceiver、ContentProvider，Window 是窗口的抽象类，属于界面容器的基础设施，不属于组件。",
+            },
+            {
+              q: "Activity 的生命周期中，界面对用户可见、但还不能交互的方法是",
+              o: ["onCreate()", "onStart()", "onResume()", "onPause()"],
+              a: "B",
+              e: "onCreate 完成初始化，onStart 时 Activity 已可见但尚未获得焦点，只有 onResume 之后才能接收用户交互。",
+            },
+            {
+              q: "在 AndroidManifest.xml 中声明 Activity 使用的标签是",
+              o: ["<activity>", "<service>", "<receiver>", "<provider>"],
+              a: "A",
+              e: "AndroidManifest.xml 中用 <activity> 注册 Activity，对应的其他标签是 <service>、<receiver>、<provider>。",
+            },
+            {
+              q: "wrap_content的含义是",
+              o: ["填满父容器", "控件大小包裹自身内容", "固定尺寸", "比例分配"],
+              a: "B",
+              e: "wrap_content 表示控件尺寸由自身内容决定；fill_parent（match_parent）才是填满父容器。",
+            },
+            {
+              q: "下面适合存储少量配置信息、记住密码的存储方案是",
+              o: ["SharedPreferences", "SQLite", "文件存储", "网络存储"],
+              a: "A",
+              e: "SharedPreferences 以键值对形式保存数据，适合少量配置项，如用户名、开关状态；SQLite 适合大量结构化数据。",
+            },
+            {
+              q: "下列不属于危险权限，无需动态申请的是",
+              o: ["READ_CALL_LOG", "CAMERA", "INTERNET", "READ_EXTERNAL_STORAGE"],
+              a: "C",
+              e: "INTERNET 属于普通权限，安装时即授予；CAMERA、READ_CALL_LOG、READ_EXTERNAL_STORAGE 属于危险权限，需要运行时申请。",
+            },
+            {
+              q: "Activity 生命周期中，获得焦点、可以和用户交互的回调是",
+              o: ["onStart()", "onResume()", "onPause()", "onStop()"],
+              a: "B",
+              e: "onResume 表示 Activity 位于前台并获得焦点，可以与用户交互；onStart 只是可见，onPause 是失去焦点。",
+            },
+            {
+              q: "AndroidManifest.xml不能完成下面哪一项工作",
+              o: ["注册四大组件", "声明权限", "指定入口 Activity", "编写 UI 布局代码"],
+              a: "D",
+              e: "清单文件负责组件注册、权限声明、入口 Activity、应用图标等配置，UI 布局代码写在 layout 资源里。",
+            },
+            {
+              q: "Android 中用于组件跳转、携带数据的核心类是",
+              o: ["Intent", "Handler", "SQLite", "SharedPreferences"],
+              a: "A",
+              e: "Intent 用于启动组件并携带数据，Handler 处理线程消息，SQLite、SharedPreferences 是存储方案。",
+            },
+            {
+              q: "下列控件中，用于显示单行文本输入框的是",
+              o: ["TextView", "EditText", "Button", "ImageView"],
+              a: "B",
+              e: "EditText 是可编辑的文本输入控件；TextView 只负责文本展示，Button、ImageView 分别是按钮和图片控件。",
+            },
+            {
+              q: "Android 布局中，能够按照相对位置摆放控件的是",
+              o: ["LinearLayout", "RelativeLayout", "TableLayout", "FrameLayout"],
+              a: "B",
+              e: "RelativeLayout 通过相对位置摆放控件；LinearLayout 按方向顺序排列，TableLayout 为表格排列，FrameLayout 为层叠排列。",
+            },
+            {
+              q: "下列哪一个权限是访问互联网网络请求所必需的",
+              o: ["android.permission.INTERNET", "android.permission.CALL_PHONE", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.CAMERA"],
+              a: "A",
+              e: "发起网络请求必须先申请 android.permission.INTERNET，其余三项分别对应打电话、读取外部存储和相机。",
+            },
+            {
+              q: "Android要求UI控件更新只能在",
+              o: ["子线程", "主线程（UI线程）", "Binder 线程", "工作线程"],
+              a: "B",
+              e: "View 体系不是线程安全的，子线程直接更新会抛 CalledFromWrongThreadException，因此 UI 更新只在主线程进行。",
+            },
+            {
+              q: "隐式Intent依靠（ ）匹配目标组件。",
+              o: ["类名Class", "Bundle", "action、category、data", "Handler"],
+              a: "C",
+              e: "隐式 Intent 不指定具体类名，依靠 action、category、data 与目标组件的 IntentFilter 匹配。",
+            },
+            {
+              q: "SQLite数据库适合",
+              o: ["少量配置信息", "大量结构化数据，支持增删改查", "存储单张图片", "临时字符串"],
+              a: "B",
+              e: "SQLite 是轻量级关系型数据库，适合大量结构化数据的增删改查；少量配置用 SharedPreferences 更合适。",
+            },
+            {
+              q: "ANR（应用无响应）主要原因是",
+              o: ["语法报错", "权限未注册", "ID 引用错误", "主线程执行耗时操作发生阻塞"],
+              a: "D",
+              e: "ANR 指主线程被耗时操作阻塞超过系统阈值（输入事件约 5 秒、广播约 10 秒）后弹出的无响应提示。",
+            },
+            {
+              q: "Android四大组件不包含下面哪一项",
+              o: ["BroadcastReceiver", "Service", "ImageView", "Activity"],
+              a: "C",
+              e: "ImageView 是显示图片的控件，Activity、Service、BroadcastReceiver 才是四大组件。",
+            },
+            {
+              q: "LinearLayout布局中layout_weight属性作用是",
+              o: ["设置权重，按比例分配剩余空间", "设置对齐方式", "设置方向", "设置内边距"],
+              a: "A",
+              e: "layout_weight 用于在 LinearLayout 中按权重分配剩余空间，配合 width 或 height 为 0dp 使用。",
+            },
+            {
+              q: "在子线程中不能直接更新 UI，Android 推荐用来跨线程通信更新界面的是",
+              o: ["Handler", "Thread", "Runnable", "AsyncTask（已废弃）"],
+              a: "A",
+              e: "Handler 通过 Message/MessageQueue/Looper 把子线程的执行结果切回主线程，由主线程更新界面。",
+            },
+            {
+              q: "SQLite 数据库中，用于开启事务的方法是",
+              o: ["execSQL()", "query()", "close()", "beginTransaction()"],
+              a: "D",
+              e: "beginTransaction() 开启事务，执行完调用 setTransactionSuccessful() 并 endTransaction() 提交。",
+            },
+            {
+              q: "ContentProvider 的主要作用是",
+              o: ["跨应用共享数据", "播放音频", "网络请求", "动画渲染"],
+              a: "A",
+              e: "ContentProvider 用于跨应用共享数据，对外以 Uri 形式暴露，配合 ContentResolver 访问。",
+            },
+            {
+              q: "Activity生命周期中，失去焦点、仍然可见的回调是",
+              o: ["onResume()", "onPause()", "onStop()", "onDestroy()"],
+              a: "B",
+              e: "onPause 时 Activity 失去焦点但仍部分可见；onStop 时才完全不可见。",
+            },
+            {
+              q: "下列哪一项不属于AndroidManifest.xml的作用",
+              o: ["设置应用图标、应用名称", "注册广播接收者", "编写业务逻辑Java代码", "声明权限"],
+              a: "C",
+              e: "业务逻辑代码写在 Activity、Service 等类中；清单文件只做声明与配置。",
+            },
+            {
+              q: "下列属于危险权限，需要运行时动态申请的是",
+              o: ["INTERNET", "ACCESS_NETWORK_STATE", "READ_CONTACTS", "CHANGE_WIFI_STATE"],
+              a: "C",
+              e: "READ_CONTACTS 涉及用户隐私，属于危险权限；INTERNET、ACCESS_NETWORK_STATE、CHANGE_WIFI_STATE 为普通权限。",
+            },
+            {
+              q: "Android新版中，获取Activity返回结果推荐使用",
+              o: ["ActivityResultContracts", "startActivityForResult", "startService", "sendBroadcast"],
+              a: "A",
+              e: "ActivityResultContracts 通过 registerForActivityResult 注册回调，比已废弃的 startActivityForResult 更安全。",
+            },
+            {
+              q: "用于封装数据，在 Intent 中传递的容器类是",
+              o: ["Bundle", "Toast", "SQLite", "View"],
+              a: "A",
+              e: "Bundle 以键值对形式封装数据，通过 intent.putExtras(bundle) 传递，接收端用 getExtras() 取出。",
+            },
+            {
+              q: "可以在后台长时间执行任务、没有界面的组件是",
+              o: ["EditText", "Activity", "Button", "Service"],
+              a: "D",
+              e: "Service 在后台运行且没有可视化界面；EditText、Button 是控件，Activity 有界面。",
+            },
+            {
+              q: "推荐用于复杂界面、减少布局嵌套的布局是",
+              o: ["ConstraintLayout", "LinearLayout", "FrameLayout", "TableLayout"],
+              a: "A",
+              e: "ConstraintLayout 用约束关系定位子控件，可大幅减少布局嵌套层级，适合复杂界面。",
+            },
+            {
+              q: "Service 组件的特点是",
+              o: ["自带UI界面", "用于页面跳转", "只能接收广播", "后台运行，无可视化界面"],
+              a: "D",
+              e: "Service 的特点是在后台运行、无界面，常用于播放音乐、下载等任务，默认运行在主线程。",
+            },
+            {
+              q: "子线程中想要更新UI，不可以直接操作控件，常用方案配合",
+              o: ["SQLite", "Handler", "Bundle", "Intent"],
+              a: "B",
+              e: "子线程更新 UI 需借助 Handler 或 runOnUiThread，把结果切回主线程后再操作控件。",
+            },
+            {
+              q: "FrameLayout布局特点是",
+              o: ["水平垂直顺序排列", "控件层叠摆放，后添加的覆盖前面", "依靠约束定位", "表格形式排列"],
+              a: "B",
+              e: "FrameLayout 中子控件按添加顺序层叠，后添加的覆盖在前面的控件之上。",
+            },
+            {
+              q: "布局属性 match_parent 的含义是",
+              o: ["包裹内容", "填满父容器", "固定大小", "按权重分配"],
+              a: "B",
+              e: "match_parent 表示控件的宽或高填满父容器的可用空间，wrap_content 才是包裹内容。",
+            },
+            {
+              q: "SharedPreferences的数据存储形式是",
+              o: ["key-value键值对", "二维数据表", "二进制文件", "JSON数组"],
+              a: "A",
+              e: "SharedPreferences 以键值对形式保存在 XML 文件中，适合少量简单配置。",
+            },
+            {
+              q: "发送广播时，可以用来发送有序广播的方法是",
+              o: ["sendBroadcast()", "sendStickyBroadcast()", "sendOrderedBroadcast()", "postBroadcast()"],
+              a: "C",
+              e: "sendOrderedBroadcast() 发送有序广播，接收者按优先级依次接收并可中止传递；sendBroadcast() 为普通广播。",
+            },
+            {
+              q: "下面关于 Service 说法正确的是",
+              o: ["Service 是运行在独立进程，一定不在主线程", "Service 默认运行在主线程，不能直接做耗时操作", "Service 有界面，可直接展示给用户", "启动 Service 后一定可以自动销毁"],
+              a: "B",
+              e: "Service 默认运行在主线程，直接做耗时操作会导致 ANR，需要另开子线程处理。",
+            },
+            {
+              q: "资源文件 strings.xml 存放的是",
+              o: ["图片资源", "布局文件", "字符串文本资源", "动画资源"],
+              a: "C",
+              e: "res/values/strings.xml 保存字符串资源，图片在 drawable，布局在 layout，动画在 anim。",
+            },
+            {
+              q: "发送隐式Intent打开浏览器访问网页，需要设置哪个属性",
+              o: ["action=Intent.ACTION_CALL", "action=Intent.ACTION_SEND", "action=Intent.ACTION_BOOT_COMPLETED", "action=Intent.ACTION_VIEW"],
+              a: "D",
+              e: "ACTION_VIEW 配合 Uri.parse(\"http://...\") 可调起浏览器打开网页；ACTION_CALL 用于拨号，ACTION_SEND 用于分享。",
+            },
+            {
+              q: "SQLite中用来创建数据表、查询数据的语言是",
+              o: ["Json", "XML", "Java", "SQL"],
+              a: "D",
+              e: "SQLite 使用 SQL 语句建表和查询，通过 execSQL() 执行建表、插入、更新等语句，query() 执行查询。",
+            },
+            { q: "Toast组件的作用是", o: ["弹出短暂提示消息", "页面跳转", "持久化存储", "网络请求"], a: "A", e: "Toast 用于弹出短暂提示，显示一段时间后自动消失，不占用焦点。" },
+            {
+              q: "下面哪一个操作可以放在主线程安全执行",
+              o: ["读取100MB大文件", "网络请求", "TextView文本赋值", "批量数据库查询"],
+              a: "C",
+              e: "TextView 的 setText 是轻量 UI 操作，可在主线程执行；读大文件、网络请求、批量数据库查询都会阻塞主线程。",
+            },
+            {
+              q: "下面不属于Android四大组件的是",
+              o: ["Activity", "Service", "EditText", "BroadcastReceiver"],
+              a: "C",
+              e: "EditText 是输入控件，不属于四大组件；Activity、Service、BroadcastReceiver 均为组件。",
+            },
+            {
+              q: "LinearLayout中用来设置子元素水平/垂直排列的属性是",
+              o: ["orientation", "gravity", "layout_gravity", "constraint_layout"],
+              a: "A",
+              e: "orientation 设置 LinearLayout 子元素的排列方向（horizontal 或 vertical），gravity 设置对齐方式。",
+            },
+            {
+              q: "BitmapFactory 主要用于",
+              o: ["解析加载图片", "网络请求", "数据库查询", "广播注册"],
+              a: "A",
+              e: "BitmapFactory 提供 decodeFile、decodeStream 等方法，把图片文件或流解析为 Bitmap 对象。",
+            },
+            {
+              q: "Android 中，ANR 指的是",
+              o: ["程序崩溃", "权限拒绝", "应用无响应", "签名错误"],
+              a: "C",
+              e: "ANR 全称 Application Not Responding，即应用无响应，通常由主线程阻塞引起。",
+            },
+            {
+              q: "打包生成 Android 安装包，后缀为 App Bundle 的是",
+              o: [".apk", ".aab", ".jar", ".dex"],
+              a: "B",
+              e: "App Bundle 的后缀是 .aab，用于上传 Google Play；.apk 是传统安装包，.jar 是 Java 归档包，.dex 是字节码文件。",
+            },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-judge", title: "判断题", count: 30,
+      groups: [
+        {
+          id: "android-judge", type: "judge",
+          title: "判断题", count: 30,
+          items: [
+            { q: "Bundle可以存放基本类型、字符串，配合Intent传递数据。", a: true, e: "Bundle 内部是键值对容器，支持基本类型、String 及其数组，可放入 Intent 随组件跳转传递。" },
+            {
+              q: "Activity 的 onDestroy() 方法一定都会被系统调用。",
+              a: false,
+              e: "onDestroy 只在 Activity 正常销毁时调用，若进程被系统直接杀死则不会执行，所以不能把必须执行的逻辑放在这里。",
+            },
+            {
+              q: "LinearLayout 可以设置水平或者垂直方向排列控件。",
+              a: true,
+              e: "LinearLayout 通过 android:orientation 指定 horizontal 或 vertical 排列子控件。",
+            },
+            {
+              q: "可以在子线程直接调用 TextView.setText() 更新界面。",
+              a: false,
+              e: "UI 控件只能在主线程更新，子线程调用 setText 会抛出 CalledFromWrongThreadException。",
+            },
+            {
+              q: "onPause()执行完毕后，Activity已经销毁释放内存。",
+              a: false,
+              e: "onPause 只是失去焦点，Activity 实例仍然存在；即使 onStop 之后也未被销毁，只有 onDestroy 才释放资源。",
+            },
+            { q: "SharedPreferences适合存储上万条商品记录这类大量结构化数据。", a: false, e: "SharedPreferences 适合少量键值配置，上万条商品记录应使用 SQLite 等数据库存储。" },
+            { q: "网络请求属于耗时操作，应当放到子线程执行，避免 ANR。", a: true, e: "网络请求属于耗时操作，放在主线程会阻塞 UI 导致 ANR，应放到子线程或使用异步框架执行。" },
+            {
+              q: "Android 动态权限（危险权限）需要在代码中申请，不能只在清单文件声明。",
+              a: true,
+              e: "危险权限除在清单声明外，还必须在运行时通过 requestPermissions 动态申请并处理用户的授权结果。",
+            },
+            {
+              q: "ContentProvider 使用 Uri 来标识要访问的数据。",
+              a: true,
+              e: "ContentProvider 对外以 content:// 形式的 Uri 标识数据，配合 ContentResolver 增删改查。",
+            },
+            { q: "允许直接在子线程修改 TextView 文字。", a: false, e: "子线程直接操作 UI 会抛异常，必须切回主线程更新控件。" },
+            { q: "onRestart()在Activity从停止状态重新变为可见时调用。", a: true, e: "Activity 从停止状态重新启动时先调用 onRestart，再依次走 onStart、onResume。" },
+            { q: "Activity的onStart()代表界面已经对用户可见，但还不能交互。", a: true, e: "onStart 时界面已可见但未获得焦点，进入 onResume 后才可交互。" },
+            { q: "显式Intent适合拨号、打开网页这类调用系统程序场景。", a: false, e: "拨号、打开网页这类调用系统程序的场景应使用隐式 Intent，显式 Intent 指定类名，用于应用内部跳转。" },
+            { q: "wrap_content代表控件尺寸自适应自身内容。", a: true, e: "wrap_content 表示控件尺寸由内容自适应决定。" },
+            { q: "显式Intent指定目标Class，多用于本应用内部页面跳转。", a: true, e: "显式 Intent 指定目标类，常用于同一应用内的页面跳转。" },
+            { q: "Service销毁时会调用onDestroy()释放资源。", a: true, e: "Service 销毁时回调 onDestroy，用于释放线程、监听器等资源。" },
+            { q: "SQLite支持增删改查、事务，适合大量结构化数据。", a: true, e: "SQLite 支持增删改查和事务，适合大量结构化数据。" },
+            { q: "BroadcastReceiver 接收广播只能静态注册，不能动态注册。", a: false, e: "广播接收者既可静态注册（清单文件声明），也可动态注册（代码中 registerReceiver）。" },
+            { q: "SQLite 是轻量级关系型数据库，不需要单独启动数据库服务。", a: true, e: "SQLite 是进程内的轻量级数据库引擎，不需要单独启动数据库服务。" },
+            { q: "可以在子线程直接修改UI控件。", a: false, e: "UI 更新只能在主线程进行，子线程修改控件会抛异常。" },
+            { q: "危险权限除了清单声明，代码中还需要动态申请并判断用户授权。", a: true, e: "危险权限既要在清单声明，也要在运行时动态申请，并根据授权结果决定后续逻辑。" },
+            { q: "Intent不可以同时携带多个基础类型数据。", a: false, e: "Intent 可通过多次 putExtra 或放入 Bundle 的方式同时携带多个基础类型数据。" },
+            { q: "BroadcastReceiver既可以接收系统广播，也可以接收自定义广播。", a: true, e: "BroadcastReceiver 既能接收系统广播，也能接收应用自定义广播。" },
+            { q: "ConstraintLayout依靠约束定位控件，降低布局嵌套层级。", a: true, e: "ConstraintLayout 通过约束关系定位控件，可减少布局嵌套层级，提升绘制效率。" },
+            { q: "FrameLayout中子控件默认左上角对齐，互相叠加。", a: true, e: "FrameLayout 中子控件默认按左上角对齐并层层叠加。" },
+            { q: "SharedPreferences会在App卸载时自动清除保存的数据。", a: true, e: "SharedPreferences 保存在应用私有目录，卸载应用时随应用数据一起被清除。" },
+            { q: "BroadcastReceiver一旦注册，一定可以接收到所有系统广播。", a: false, e: "部分系统广播（如屏幕开关、电量变化）只能动态注册；静态注册也需 action 匹配且有相应权限限制。" },
+            { q: "Handler 的 Message 可以携带简单数据，通过 what 区分消息类型。", a: true, e: "Message 可用 what 标识消息类型，用 arg1、arg2、obj 携带简单数据。" },
+            { q: "Service 开启之后默认可以和用户交互，自带页面。", a: false, e: "Service 没有界面，不能与用户直接交互，需要界面时应配合 Notification 或 Activity。" },
+            { q: "所有权限只需要在清单文件静态声明，不需要动态申请。", a: false, e: "危险权限必须在运行时动态申请，仅在清单声明时系统会拒绝相关操作。" },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-short", title: "简答题", count: 12,
+      groups: [
+        {
+          id: "android-short", type: "short",
+          title: "简答题", count: 12,
+          items: [
+            {
+              q: "写出Activity七个生命周期回调方法，并简述onPause、onStop、onDestroy的作用。",
+              a: "onCreate、onStart、onResume、onPause、onStop、onRestart、onDestroy\nonPause：失去焦点，界面可见；onStop：界面不可见，实例仍在内存；onDestroy：Activity 销毁，释放资源。",
+            },
+            {
+              q: "简述 Activity 的完整生命周期的七个回调方法及其基本作用。",
+              a: "onCreate：创建，初始化；onStart：可见；onResume：可交互；\nonPause：失去焦点；onStop：不可见；onRestart：重新启动；onDestroy：销毁回收",
+            },
+            {
+              q: "什么是ANR？为什么网络请求、大文件读取不能放在UI主线程？",
+              a: "ANR：Application Not Responding 应用无响应。主线程负责 UI 刷新；耗时操作阻塞主线程，用户无法交互，系统弹出 ANR。",
+            },
+            {
+              q: "简述 Android 中静态注册广播和动态注册广播的区别。",
+              a: "静态注册：在 AndroidManifest 中声明，App 未启动也可接收广播；灵活性差，部分广播限制静态接收。 动态注册：代码中 registerReceiver，跟随组件生命周期，组件销毁要反注册；灵活，App 运行时接收。",
+            },
+            {
+              q: "简述显式Intent与隐式Intent的区别和适用场景。",
+              a: "显式 Intent：指定目标 Class，本 App 内跳转；隐式 Intent：action/category/data 匹配，调用系统功能、跨应用。",
+            },
+            { q: "简述SharedPreferences、文件存储、SQLite三种本地持久化方案以及适用场景。", a: "SP：少量配置键值；文件：文本、二进制文件；SQLite：大量结构化数据，支持复杂查询。" },
+            {
+              q: "简述Activity从打开、按下Home键回到桌面，再切回来，最后关闭页面，依次触发的生命周期方法。",
+              a: "打开：onCreate→onStart→onResume；按 Home：onPause→onStop；切回来：onRestart→onStart→onResume；关闭：onPause→onStop→onDestroy",
+            },
+            {
+              q: "简述 Handler 消息机制的组成以及简单工作流程。",
+              a: "组成：Handler、Message、MessageQueue、Looper。 流程：子线程发 Message 给 Handler → 消息入队 → Looper 循环取出消息 → Handler 回调 handleMessage 在主线程处理。",
+            },
+            { q: "简述Intent的作用，以及显式Intent和隐式Intent的使用区别。", a: "Intent：页面跳转、组件通信、携带数据。显式指定 Class 用于内部跳转；隐式靠 action 匹配，调用系统功能。" },
+            {
+              q: "简述 Android 中 Service 的两种启动方式（startService、bindService）以及各自特点。",
+              a: "startService：启动后后台长期运行，调用者和 Service 解绑后仍然运行；bindService：绑定方式，调用者销毁，Service 一般跟着销毁，可以进行通信。",
+            },
+            { q: "什么是主线程？为什么Android设计规则要求UI操作只能在主线程？", a: "主线程即 UI 线程，App 启动默认线程；UI 控件不是线程安全，多线程并发修改会引发异常，所以统一规定只能主线程更新 UI。" },
+            {
+              q: "说明 Android 危险权限为什么需要动态申请，以及大致申请流程。",
+              a: "目的：保护用户隐私，防止应用私自获取敏感信息； 流程：判断是否已经拥有权限 → 没有则调用 requestPermissions 申请 → 在回调 onRequestPermissionsResult 接收授权结果。",
+            },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-analysis", title: "程序分析题", count: 3,
+      groups: [
+        {
+          id: "android-analysis", type: "short",
+          title: "程序分析题", count: 3,
+          items: [
+            {
+              q: "有一段 Android 代码需求：点击按钮，开启子线程使用 HttpURLConnection 请求网络 JSON 天气数据，拿到数据后更新页面上的 TextView 展示天气信息。\n问题：\n（1）直接在子线程里调用 TextView.setText() 会出现什么问题？（3 分）\n（2）请说明正确实现该需求的思路，包含权限、线程、UI 更新要点。（7 分）",
+              a: "（1）报错：子线程不能更新 UI，抛出 CalledFromWrongThreadException 异常。\n（2）要点：清单添加 INTERNET 权限；网络请求放到子线程；拿到结果后通过 Handler 切换回主线程；主线程执行 setText 更新 TextView；增加异常捕获，处理网络异常。",
+            },
+            {
+              q: "阅读Java代码：\n```\nIntent intent= new Intent(MainActivity.this, StudentActivity.class);\nBundle bundle = new Bundle();\nbundle.putString(\"stuName\",\"王浩\");\nbundle.putInt(\"stuAge\",19);\nintent.putExtras(bundle);\nstartActivity(intent);\n```\n①说明代码功能（4 分）\n②写出StudentActivity中接收这两个参数的Java代码（6 分）",
+              a: "（1）MainActivity 使用显式 Intent 跳转 StudentActivity，Bundle 传递 stuName 字符串、stuAge 整型。\n（2）\n```\nIntent intent = getIntent();\nif(intent != null){\n    Bundle b = intent.getExtras();\n    if(b != null){\n        String name = b.getString(\"stuName\");\n        int age = b.getInt(\"stuAge\");\n    }\n}\n```",
+            },
+            {
+              q: "阅读代码：\n```\nIntent intent = new Intent(MainActivity.this, BookActivity.class);\nBundle bundle = new Bundle();\nbundle.putString(\"bookName\",\"Android开发入门\");\nbundle.putFloat(\"price\",49.9f);\nintent.putExtra(bundle);\nstartActivity(intent);\n```\n①简述代码功能（4 分）\n②写出BookActivity中接收bookName、price的Java代码（6 分）",
+              a: "（1）MainActivity 跳转到 BookActivity，直接通过 putExtra 传递 bookName 字符串、price 浮点型。\n（2）\n```\nIntent intent = getIntent();\nif(intent != null){\n    Bundle b = intent.getExtras();\n    if(b != null){\n        String name = b.getString(\"bookName\");\n        float price = b.getFloat(\"price\");\n    }\n}\n```",
+            },
+          ]
+        },
+      ]
+    },
+    {
+      id: "android-design", title: "程序设计题", count: 6,
+      groups: [
+        {
+          id: "android-design", type: "short",
+          title: "程序设计题", count: 6,
+          items: [
+            {
+              q: "需求：制作登录页面。包含控件：用户名（EditText）、密码（EditText）、登录（Button）。\n逻辑：点击“登录”时，获取输入；如果用户名或密码为空，弹出Toast提示；如果都不为空，则跳转到 HomeActivity。\n要求：①需要哪些基础控件；②简述实现思路；③写出按钮点击核心Java代码。",
+              a: "① 控件：EditText 用户名、EditText 密码、Button 登录，外层布局 LinearLayout/ConstraintLayout\n② 思路：布局编写 → findViewById 绑定控件 → 设置点击监听 → 获取文本 trim → 判断空 → Toast 或者跳转\n③\n```\nbtnLogin.setOnClickListener(v->{\n    String name = etName.getText().toString().trim();\n    String pwd = etPwd.getText().toString().trim();\n    if(name.isEmpty()||pwd.isEmpty()){\n        Toast.makeText(this,\"用户名或密码不能为空\",Toast.LENGTH_SHORT).show();\n    }else{\n        startActivity(new Intent(this,HomeActivity.class));\n    }\n});\n```",
+            },
+            {
+              q: "请设计一个简易天气查询 App（Java Android），描述整体方案：组件选择、权限配置、网络请求方案、线程通信方案、JSON 解析方案，同时说明开发中需要规避的风险（ANR、主线程更新 UI、网络权限）。",
+              a: "组件：一个 Activity + 布局放按钮、文本；权限：INTERNET；\n网络：HttpURLConnection GET 请求；\n线程：新开子线程请求网络，Handler 切主线程；\n解析：Gson 解析返回 JSON；\n风险：耗时网络不放主线程防 ANR；子线程不更新 UI；适配网络异常。",
+            },
+            {
+              q: "需求：注册页面，包含用户名（EditText）、密码（EditText）、确认密码（EditText）、注册（Button）。\n校验规则：如果用户名、密码为空，Toast提示相应信息；\n如果密码和确认密码不一致，Toast提示相应信息；\n校验全部通过跳转到LoginActivity。\n要求：①需要哪些控件；②简述实现思路；③写出按钮点击核心代码。",
+              a: "① 控件：3 个 EditText（用户名、密码、确认密码）、Button 注册\n② 思路：布局绑定控件；点击获取文本；依次判空、判断密码相等；校验通过跳转。\n③\n```\nbtnReg.setOnClickListener(v->{\n    String user = etUser.getText().toString().trim();\n    String p1 = etPwd.getText().toString().trim();\n    String p2 = etPwd2.getText().toString().trim();\n    if(user.isEmpty()||p1.isEmpty()||p2.isEmpty()){\n        Toast.makeText(this,\"信息不能为空\",Toast.LENGTH_SHORT).show();\n    }else if(!p1.equals(p2)){\n        Toast.makeText(this,\"两次密码不一致\",Toast.LENGTH_SHORT).show();\n    }else{\n        startActivity(new Intent(this,LoginActivity.class));\n    }\n});\n```",
+            },
+            {
+              q: "需求：开发一个简单计数功能，界面有一个TextView显示计数数字，两个 Button：“+”按钮、“清零”按钮。点击“+”按钮，数字 + 1；点击“清零”按钮，数字归零。\n要求：①需要哪些控件；②简述实现思路；③写出两个按钮点击事件核心代码。",
+              a: "① 控件：TextView、Button（+1）、Button（清零）\n② 思路：定义成员变量 count；加号点击 count++ 赋值给 TextView；清零点击 count=0 赋值。\n③\n```\nprivate int count = 0;\nbtnAdd.setOnClickListener(v->{\n    count++;\n    tvCount.setText(count+\"\");\n});\nbtnClear.setOnClickListener(v->{\n    count = 0;\n    tvCount.setText(count+\"\");\n});\n```",
+            },
+            {
+              q: "需求：使用SharedPreferences实现“记住用户名”功能。打开登录页时，如果之前保存过用户名，自动回显到用户名输入框；登录成功后，保存本次输入的用户名。\n要求：①简述SharedPreferences读写的核心思路；②写出保存用户名、读取用户名的关键代码片段。",
+              a: "① 思路：获取 SharedPreferences 对象，Editor 编辑对象；putString 保存；getString 读取；apply 提交。打开页面读取回显；登录成功保存。\n②\n```\n//保存\nSharedPreferences sp = getSharedPreferences(\"user\",MODE_PRIVATE);\nSharedPreferences.Editor editor = sp.edit();\neditor.putString(\"username\",name);\neditor.apply();\n//读取\nString uname = sp.getString(\"username\",\"\");\netName.setText(uname);\n```",
+            },
+            {
+              q: "对比 Android 三种数据存储方式：SharedPreferences、SQLite 数据库、ContentProvider，分别说明各自适用场景、优缺点。",
+              a: "SharedPreferences：键值对，适合少量简单配置；优点简单，缺点不适合大量结构化数据；\nSQLite：关系数据库，适合大量结构化数据、复杂查询；支持事务；开销更大；\nContentProvider：跨应用数据共享；封装数据，对外提供统一 Uri 访问；适合不同 App 之间数据交换，本身不是存储，是访问中间层。",
+            },
+          ]
+        },
+      ]
+    },
+  ]
+});
 
 /* ------------------------------------------------------------------------
    Web 系统开发与设计 · 5 个题库 · 162 题
@@ -816,458 +1276,202 @@ ExamLibrary.add({
 });
 
 /* ------------------------------------------------------------------------
-   移动端系统开发（Android） · 5 个题库 · 96 题
+   机器学习 · 2 个题库 · 38 题
    ------------------------------------------------------------------------ */
 
 ExamLibrary.add({
-  key: "android",
-  title: "移动端系统开发（Android）",
+  key: "ml",
+  title: "机器学习",
   banks: [
     {
-      id: "android-single", title: "单选题", count: 45,
+      id: "ml-single", title: "单选题", count: 28,
       groups: [
         {
-          id: "android-single", type: "single",
-          title: "单选题", count: 45,
+          id: "ml-single", type: "single",
+          title: "单选题", count: 28,
           items: [
             {
-              q: "Android 四大组件不包括下面哪一项",
-              o: ["Activity", "Service", "BroadcastReceiver", "Window"],
+              q: "PCA方法满足的重要性质是（ ）。",
+              o: ["最近重构性和最小可分性", "最近重构性和最大可分性", "最远重构性和最小可分性", "最远重构性和最大可分性"],
+              a: "B",
+              e: "PCA 选择方差最大的方向作为主成分，在投影后保留最大的信息，因此具有最大可分性；同时投影到低维空间后能够以较小误差重建原数据，具有最近重构性。",
+            },
+            {
+              q: "随着机器学习领域的发展，目前主要研究以下（ ）领域的理论和方法。",
+              o: ["汇编语言", "程序设计", "硬件", "智能数据分析"],
               a: "D",
-              e: "Android 四大组件为 Activity、Service、BroadcastReceiver、ContentProvider，Window 是窗口的抽象类，属于界面容器的基础设施，不属于组件。",
+              e: "机器学习主要研究从数据中学习规律并进行预测、决策等智能数据分析的理论和方法；汇编语言、程序设计和硬件属于计算机基础或工程实现领域。",
             },
+            { q: "以下（ ）不是线性模型的优势。", o: ["简单", "复杂", "基本", "可理解性好"], a: "B", e: "线性模型结构简单、形式基本且可解释性较好；“复杂”不是其优势，非线性模型通常更复杂。" },
             {
-              q: "Activity 的生命周期中，界面对用户可见、但还不能交互的方法是",
-              o: ["onCreate()", "onStart()", "onResume()", "onPause()"],
-              a: "B",
-              e: "onCreate 完成初始化，onStart 时 Activity 已可见但尚未获得焦点，只有 onResume 之后才能接收用户交互。",
-            },
-            {
-              q: "在 AndroidManifest.xml 中声明 Activity 使用的标签是",
-              o: ["<activity>", "<service>", "<receiver>", "<provider>"],
+              q: "K均值聚类属于下列（ ）聚类算法。",
+              o: ["原型聚类", "密度聚类", "层次聚类", "以上都是"],
               a: "A",
-              e: "AndroidManifest.xml 中用 <activity> 注册 Activity，对应的其他标签是 <service>、<receiver>、<provider>。",
+              e: "K 均值通过不断更新质心并按距离分配样本，属于基于原型的聚类算法；密度聚类的代表是 DBSCAN，层次聚类则按合并或分裂方式构建聚类树。",
             },
             {
-              q: "wrap_content的含义是",
-              o: ["填满父容器", "控件大小包裹自身内容", "固定尺寸", "比例分配"],
-              a: "B",
-              e: "wrap_content 表示控件尺寸由自身内容决定；fill_parent（match_parent）才是填满父容器。",
-            },
-            {
-              q: "下面适合存储少量配置信息、记住密码的存储方案是",
-              o: ["SharedPreferences", "SQLite", "文件存储", "网络存储"],
-              a: "A",
-              e: "SharedPreferences 以键值对形式保存数据，适合少量配置项，如用户名、开关状态；SQLite 适合大量结构化数据。",
-            },
-            {
-              q: "下列不属于危险权限，无需动态申请的是",
-              o: ["READ_CALL_LOG", "CAMERA", "INTERNET", "READ_EXTERNAL_STORAGE"],
-              a: "C",
-              e: "INTERNET 属于普通权限，安装时即授予；CAMERA、READ_CALL_LOG、READ_EXTERNAL_STORAGE 属于危险权限，需要运行时申请。",
-            },
-            {
-              q: "Activity 生命周期中，获得焦点、可以和用户交互的回调是",
-              o: ["onStart()", "onResume()", "onPause()", "onStop()"],
-              a: "B",
-              e: "onResume 表示 Activity 位于前台并获得焦点，可以与用户交互；onStart 只是可见，onPause 是失去焦点。",
-            },
-            {
-              q: "AndroidManifest.xml不能完成下面哪一项工作",
-              o: ["注册四大组件", "声明权限", "指定入口 Activity", "编写 UI 布局代码"],
+              q: "下列（ ）方法可以用来获得从原始数据集中划分出“测试集”？",
+              o: ["留出法", "交叉验证法", "自助法", "以上三个选项都可以"],
               a: "D",
-              e: "清单文件负责组件注册、权限声明、入口 Activity、应用图标等配置，UI 布局代码写在 layout 资源里。",
+              e: "留出法直接划分训练集和测试集；交叉验证法通过多次划分评估模型；自助法通过有放回抽样产生训练集，并可用未被抽中的样本作为测试集。",
             },
             {
-              q: "Android 中用于组件跳转、携带数据的核心类是",
-              o: ["Intent", "Handler", "SQLite", "SharedPreferences"],
-              a: "A",
-              e: "Intent 用于启动组件并携带数据，Handler 处理线程消息，SQLite、SharedPreferences 是存储方案。",
-            },
-            {
-              q: "下列控件中，用于显示单行文本输入框的是",
-              o: ["TextView", "EditText", "Button", "ImageView"],
-              a: "B",
-              e: "EditText 是可编辑的文本输入控件；TextView 只负责文本展示，Button、ImageView 分别是按钮和图片控件。",
-            },
-            {
-              q: "Android 布局中，能够按照相对位置摆放控件的是",
-              o: ["LinearLayout", "RelativeLayout", "TableLayout", "FrameLayout"],
-              a: "B",
-              e: "RelativeLayout 通过相对位置摆放控件；LinearLayout 按方向顺序排列，TableLayout 为表格排列，FrameLayout 为层叠排列。",
-            },
-            {
-              q: "下列哪一个权限是访问互联网网络请求所必需的",
-              o: ["android.permission.INTERNET", "android.permission.CALL_PHONE", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.CAMERA"],
-              a: "A",
-              e: "发起网络请求必须先申请 android.permission.INTERNET，其余三项分别对应打电话、读取外部存储和相机。",
-            },
-            {
-              q: "Android要求UI控件更新只能在",
-              o: ["子线程", "主线程（UI线程）", "Binder 线程", "工作线程"],
-              a: "B",
-              e: "View 体系不是线程安全的，子线程直接更新会抛 CalledFromWrongThreadException，因此 UI 更新只在主线程进行。",
-            },
-            {
-              q: "隐式Intent依靠（ ）匹配目标组件。",
-              o: ["类名Class", "Bundle", "action、category、data", "Handler"],
+              q: "以下（ ）是指“奥卡姆剃刀”原则？",
+              o: ["若有多个假设与观察一致，则随机选一个", "若有多个假设与观察一致，则选既不简单又不复杂的那个", "若有多个假设与观察一致，则选择最简单的那个", "若有多个假设与观察一致，则选择最复杂的那个"],
               a: "C",
-              e: "隐式 Intent 不指定具体类名，依靠 action、category、data 与目标组件的 IntentFilter 匹配。",
+              e: "奥卡姆剃刀原则认为，当多个假设都能解释观察结果时，应优先选择更简单的假设。",
             },
             {
-              q: "SQLite数据库适合",
-              o: ["少量配置信息", "大量结构化数据，支持增删改查", "存储单张图片", "临时字符串"],
-              a: "B",
-              e: "SQLite 是轻量级关系型数据库，适合大量结构化数据的增删改查；少量配置用 SharedPreferences 更合适。",
+              q: "对于线性可分的二分类任务样本集，将训练样本分开的超平面有很多，支持向量机试图寻找满足什么条件的超平面？（ ）",
+              o: ["在正负类样本“正中间”的", "靠近正类样本的", "靠近负类样本的", "以上说法都不对"],
+              a: "A",
+              e: "支持向量机寻找使两类样本间隔最大的超平面，该超平面通常位于正负类样本之间，并与支持向量保持尽可能大的距离。",
             },
             {
-              q: "ANR（应用无响应）主要原因是",
-              o: ["语法报错", "权限未注册", "ID 引用错误", "主线程执行耗时操作发生阻塞"],
+              q: "下列（ ）是决策树的预测过程？",
+              o: ["将测试示例从一个中间节点开始，沿着划分属性所构成的“判定测试序列”下行，直到叶节点", "将测试示例从一个中间节点开始，沿着划分属性所构成的“判定测试序列”上行，直到根节点", "将测试示例从叶节点开始，沿着划分属性所构成的“判定测试序列”上行，直到根节点", "将测试示例从根节点开始，沿着划分属性所构成的“判定测试序列”下行，直到叶节点"],
               a: "D",
-              e: "ANR 指主线程被耗时操作阻塞超过系统阈值（输入事件约 5 秒、广播约 10 秒）后弹出的无响应提示。",
+              e: "决策树预测时从根节点开始，根据样本在各划分属性上的取值沿对应分支向下移动，到达叶节点后得到预测类别。",
             },
             {
-              q: "Android四大组件不包含下面哪一项",
-              o: ["BroadcastReceiver", "Service", "ImageView", "Activity"],
-              a: "C",
-              e: "ImageView 是显示图片的控件，Activity、Service、BroadcastReceiver 才是四大组件。",
+              q: "对于要预测的新的数据样本，它的类别标记是（ ）？",
+              o: ["已知的", "未知的", "都可以", "负类"],
+              a: "B",
+              e: "预测阶段的新样本通常只有特征而没有真实类别标记，类别需要由训练好的模型推断。",
             },
             {
-              q: "LinearLayout布局中layout_weight属性作用是",
-              o: ["设置权重，按比例分配剩余空间", "设置对齐方式", "设置方向", "设置内边距"],
+              q: "以下（ ）描述了“没有免费的午餐”定理？",
+              o: ["一个算法a若在某些问题上比另一个算法b好，必存在另一些问题没有算法b好", "机器学习算法需要数据", "所有机器学习问题出现的机会相同", "一个算法a若在某些问题上比另一个算法b好，a一定比b需要更多数据"],
               a: "A",
-              e: "layout_weight 用于在 LinearLayout 中按权重分配剩余空间，配合 width 或 height 为 0dp 使用。",
+              e: "“没有免费的午餐”定理说明不存在适用于所有问题的万能算法；某一算法在部分问题上表现更好，就可能在另一些问题上表现更差。",
             },
             {
-              q: "在子线程中不能直接更新 UI，Android 推荐用来跨线程通信更新界面的是",
-              o: ["Handler", "Thread", "Runnable", "AsyncTask（已废弃）"],
+              q: "我们希望模型在未见样本上表现好，这一能力通常被称作模型的（ ）。",
+              o: ["泛化能力", "建模能力", "学习能力", "拟合能力"],
               a: "A",
-              e: "Handler 通过 Message/MessageQueue/Looper 把子线程的执行结果切回主线程，由主线程更新界面。",
+              e: "泛化能力是指模型处理训练集中未出现的新样本的能力；拟合能力主要表示模型对训练数据的适应程度。",
             },
             {
-              q: "SQLite 数据库中，用于开启事务的方法是",
-              o: ["execSQL()", "query()", "close()", "beginTransaction()"],
+              q: "信息熵是度量样本集合（ ）最常用的一种指标。",
+              o: ["纯度", "对称差", "大小", "重要性"],
+              a: "A",
+              e: "信息熵用于衡量样本集合中类别分布的不确定性，是度量样本纯度的常用指标；信息熵越小，类别越集中，纯度越高。",
+            },
+            { q: "缓解维数灾难的操作是（ ）。", o: ["降维", "升维", "低维嵌入", "流型处理"], a: "A", e: "降维通过减少特征数量，缓解高维空间中样本稀疏、距离计算和模型训练困难等维数灾难问题。" },
+            {
+              q: "典型的集成学习算法包括（ ）。",
+              o: ["AdaBoost", "Bagging", "随机森林", "以上选项都是"],
               a: "D",
-              e: "beginTransaction() 开启事务，执行完调用 setTransactionSuccessful() 并 endTransaction() 提交。",
+              e: "AdaBoost 是 Boosting 的代表算法，Bagging 是并行集成方法，随机森林则是基于 Bagging 的决策树集成方法，因此三项均正确。",
             },
             {
-              q: "ContentProvider 的主要作用是",
-              o: ["跨应用共享数据", "播放音频", "网络请求", "动画渲染"],
+              q: "我们希望模型在未见样本上表现好，这一能力通常被称作模型的（ ）能力。",
+              o: ["泛化能力", "建模能力", "学习能力", "拟合能力"],
               a: "A",
-              e: "ContentProvider 用于跨应用共享数据，对外以 Uri 形式暴露，配合 ContentResolver 访问。",
+              e: "模型在未见样本上的表现称为泛化能力；模型不仅要拟合训练集，还要具有良好的泛化能力。",
             },
             {
-              q: "Activity生命周期中，失去焦点、仍然可见的回调是",
-              o: ["onResume()", "onPause()", "onStop()", "onDestroy()"],
+              q: "机器学习利用经验，必须对以下（ ）进行分析。",
+              o: ["天气", "数据", "生活", "语言"],
               a: "B",
-              e: "onPause 时 Activity 失去焦点但仍部分可见；onStop 时才完全不可见。",
+              e: "机器学习从经验中学习，而经验在计算机中通常表现为数据，因此需要对数据进行分析和建模。",
             },
             {
-              q: "下列哪一项不属于AndroidManifest.xml的作用",
-              o: ["设置应用图标、应用名称", "注册广播接收者", "编写业务逻辑Java代码", "声明权限"],
-              a: "C",
-              e: "业务逻辑代码写在 Activity、Service 等类中；清单文件只做声明与配置。",
-            },
-            {
-              q: "下列属于危险权限，需要运行时动态申请的是",
-              o: ["INTERNET", "ACCESS_NETWORK_STATE", "READ_CONTACTS", "CHANGE_WIFI_STATE"],
-              a: "C",
-              e: "READ_CONTACTS 涉及用户隐私，属于危险权限；INTERNET、ACCESS_NETWORK_STATE、CHANGE_WIFI_STATE 为普通权限。",
-            },
-            {
-              q: "Android新版中，获取Activity返回结果推荐使用",
-              o: ["ActivityResultContracts", "startActivityForResult", "startService", "sendBroadcast"],
+              q: "BP算法基于（ ）策略对参数进行调整。",
+              o: ["梯度下降", "最小二乘法", "最小化误差", "误差逆传播"],
               a: "A",
-              e: "ActivityResultContracts 通过 registerForActivityResult 注册回调，比已废弃的 startActivityForResult 更安全。",
+              e: "BP 算法在反向传播计算误差梯度后，使用梯度下降策略更新网络参数，从而减小误差。",
+            },
+            { q: "从样例中学习也称为（ ）。", o: ["演绎学习", "归纳学习", "概念学习", "规则学习"], a: "B", e: "归纳学习是从具体样例中归纳出一般性规律，因此“从样例中学习”也称为归纳学习。" },
+            {
+              q: "当训练样本线性不可分时可采用（ ）来缓解和解决。",
+              o: ["增加正例样本", "核函数", "训练误差最小", "测试误差最小"],
+              a: "B",
+              e: "核函数可以将低维空间中线性不可分的样本映射到更高维特征空间，使其更容易线性可分；增加样本或单纯减小误差并不能直接解决不可分问题。",
             },
             {
-              q: "用于封装数据，在 Intent 中传递的容器类是",
-              o: ["Bundle", "Toast", "SQLite", "View"],
-              a: "A",
-              e: "Bundle 以键值对形式封装数据，通过 intent.putExtras(bundle) 传递，接收端用 getExtras() 取出。",
+              q: "剪枝是决策树学习算法对付（ ）现象的主要手段。",
+              o: ["标记噪声", "数据少", "过拟合", "欠拟合"],
+              a: "C",
+              e: "决策树可能过度细分训练数据，导致过拟合；剪枝通过移除部分分支或叶节点，提高模型的泛化能力。",
             },
             {
-              q: "可以在后台长时间执行任务、没有界面的组件是",
-              o: ["EditText", "Activity", "Button", "Service"],
+              q: "以下（ ）指的是机器学习中的假设（hypothesis）？",
+              o: ["属性", "标记", "数据", "学到的模型"],
               a: "D",
-              e: "Service 在后台运行且没有可视化界面；EditText、Button 是控件，Activity 有界面。",
+              e: "假设是学习算法在候选空间中得到的预测规则或函数，通常表现为训练得到的模型；属性、标记和数据是模型训练所使用的对象。",
             },
             {
-              q: "推荐用于复杂界面、减少布局嵌套的布局是",
-              o: ["ConstraintLayout", "LinearLayout", "FrameLayout", "TableLayout"],
+              q: "模型在“未来”样本上的误差被称作（ ）。",
+              o: ["泛化误差", "经验误差", "学习误差", "训练误差"],
               a: "A",
-              e: "ConstraintLayout 用约束关系定位子控件，可大幅减少布局嵌套层级，适合复杂界面。",
+              e: "泛化误差是模型在未见过的新样本上的误差；训练误差或经验误差是模型在训练集上的误差。",
             },
             {
-              q: "Service 组件的特点是",
-              o: ["自带UI界面", "用于页面跳转", "只能接收广播", "后台运行，无可视化界面"],
+              q: "最小二乘法估计得到的线性回归模型满足（ ）性质。",
+              o: ["均方误差为 0", "均方误差最大", "均方误差最小", "均方误差为 1"],
+              a: "C",
+              e: "最小二乘法通过最小化所有样本预测值与真实值之间的平方误差之和来估计参数，因此得到的是均方误差最小的拟合结果。",
+            },
+            {
+              q: "我们通常将数据集划分为训练集、验证集和测试集进行模型训练，基于（ ）上的性能来进行模型选择和调参。",
+              o: ["训练集", "验证集", "测试集", "数据集"],
+              a: "B",
+              e: "训练集用于训练模型，验证集用于模型选择和超参数调优；测试集只在最终评估时使用，避免泄露测试信息。",
+            },
+            {
+              q: "KNN（K 近邻算法）属于一种典型的（ ）算法。",
+              o: ["监督学习", "无监督学习", "半监督学习", "弱监督"],
+              a: "A",
+              e: "KNN 在训练时使用带标记的样本，并根据新样本邻近样本的标记进行预测，因此属于监督学习。",
+            },
+            {
+              q: "朴素贝叶斯分类器中，对给定类别，模型对所有属性间的独立性有（ ）假设。",
+              o: ["部分不独立", "部分独立", "相互不独立", "相互独立"],
               a: "D",
-              e: "Service 的特点是在后台运行、无界面，常用于播放音乐、下载等任务，默认运行在主线程。",
+              e: "朴素贝叶斯采用条件独立性假设：在给定类别后，各个属性之间相互独立。",
             },
             {
-              q: "子线程中想要更新UI，不可以直接操作控件，常用方案配合",
-              o: ["SQLite", "Handler", "Bundle", "Intent"],
+              q: "对西瓜的成熟度进行预测得到结果为 0.51，这属于（ ）学习任务。",
+              o: ["分类", "回归", "聚类", "以上选项都不是"],
               a: "B",
-              e: "子线程更新 UI 需借助 Handler 或 runOnUiThread，把结果切回主线程后再操作控件。",
+              e: "0.51 是连续数值，预测连续数值属于回归任务；分类任务预测的是离散类别。",
             },
             {
-              q: "FrameLayout布局特点是",
-              o: ["水平垂直顺序排列", "控件层叠摆放，后添加的覆盖前面", "依靠约束定位", "表格形式排列"],
+              q: "以下关于回归的说法中，不正确的是（ ）。",
+              o: ["回归是一种预测建模任务", "回归的目标属性是离散的", "回归是根据历史数据拟合以函数将属性集映射到相应的值集", "回归也是一种分类"],
               a: "B",
-              e: "FrameLayout 中子控件按添加顺序层叠，后添加的覆盖在前面的控件之上。",
-            },
-            {
-              q: "布局属性 match_parent 的含义是",
-              o: ["包裹内容", "填满父容器", "固定大小", "按权重分配"],
-              a: "B",
-              e: "match_parent 表示控件的宽或高填满父容器的可用空间，wrap_content 才是包裹内容。",
-            },
-            {
-              q: "SharedPreferences的数据存储形式是",
-              o: ["key-value键值对", "二维数据表", "二进制文件", "JSON数组"],
-              a: "A",
-              e: "SharedPreferences 以键值对形式保存在 XML 文件中，适合少量简单配置。",
-            },
-            {
-              q: "发送广播时，可以用来发送有序广播的方法是",
-              o: ["sendBroadcast()", "sendStickyBroadcast()", "sendOrderedBroadcast()", "postBroadcast()"],
-              a: "C",
-              e: "sendOrderedBroadcast() 发送有序广播，接收者按优先级依次接收并可中止传递；sendBroadcast() 为普通广播。",
-            },
-            {
-              q: "下面关于 Service 说法正确的是",
-              o: ["Service 是运行在独立进程，一定不在主线程", "Service 默认运行在主线程，不能直接做耗时操作", "Service 有界面，可直接展示给用户", "启动 Service 后一定可以自动销毁"],
-              a: "B",
-              e: "Service 默认运行在主线程，直接做耗时操作会导致 ANR，需要另开子线程处理。",
-            },
-            {
-              q: "资源文件 strings.xml 存放的是",
-              o: ["图片资源", "布局文件", "字符串文本资源", "动画资源"],
-              a: "C",
-              e: "res/values/strings.xml 保存字符串资源，图片在 drawable，布局在 layout，动画在 anim。",
-            },
-            {
-              q: "发送隐式Intent打开浏览器访问网页，需要设置哪个属性",
-              o: ["action=Intent.ACTION_CALL", "action=Intent.ACTION_SEND", "action=Intent.ACTION_BOOT_COMPLETED", "action=Intent.ACTION_VIEW"],
-              a: "D",
-              e: "ACTION_VIEW 配合 Uri.parse(\"http://...\") 可调起浏览器打开网页；ACTION_CALL 用于拨号，ACTION_SEND 用于分享。",
-            },
-            {
-              q: "SQLite中用来创建数据表、查询数据的语言是",
-              o: ["Json", "XML", "Java", "SQL"],
-              a: "D",
-              e: "SQLite 使用 SQL 语句建表和查询，通过 execSQL() 执行建表、插入、更新等语句，query() 执行查询。",
-            },
-            { q: "Toast组件的作用是", o: ["弹出短暂提示消息", "页面跳转", "持久化存储", "网络请求"], a: "A", e: "Toast 用于弹出短暂提示，显示一段时间后自动消失，不占用焦点。" },
-            {
-              q: "下面哪一个操作可以放在主线程安全执行",
-              o: ["读取100MB大文件", "网络请求", "TextView文本赋值", "批量数据库查询"],
-              a: "C",
-              e: "TextView 的 setText 是轻量 UI 操作，可在主线程执行；读大文件、网络请求、批量数据库查询都会阻塞主线程。",
-            },
-            {
-              q: "下面不属于Android四大组件的是",
-              o: ["Activity", "Service", "EditText", "BroadcastReceiver"],
-              a: "C",
-              e: "EditText 是输入控件，不属于四大组件；Activity、Service、BroadcastReceiver 均为组件。",
-            },
-            {
-              q: "LinearLayout中用来设置子元素水平/垂直排列的属性是",
-              o: ["orientation", "gravity", "layout_gravity", "constraint_layout"],
-              a: "A",
-              e: "orientation 设置 LinearLayout 子元素的排列方向（horizontal 或 vertical），gravity 设置对齐方式。",
-            },
-            {
-              q: "BitmapFactory 主要用于",
-              o: ["解析加载图片", "网络请求", "数据库查询", "广播注册"],
-              a: "A",
-              e: "BitmapFactory 提供 decodeFile、decodeStream 等方法，把图片文件或流解析为 Bitmap 对象。",
-            },
-            {
-              q: "Android 中，ANR 指的是",
-              o: ["程序崩溃", "权限拒绝", "应用无响应", "签名错误"],
-              a: "C",
-              e: "ANR 全称 Application Not Responding，即应用无响应，通常由主线程阻塞引起。",
-            },
-            {
-              q: "打包生成 Android 安装包，后缀为 App Bundle 的是",
-              o: [".apk", ".aab", ".jar", ".dex"],
-              a: "B",
-              e: "App Bundle 的后缀是 .aab，用于上传 Google Play；.apk 是传统安装包，.jar 是 Java 归档包，.dex 是字节码文件。",
+              e: "回归预测的是连续值，而不是离散属性；分类预测离散类别。因此“回归的目标属性是离散的”说法错误。",
             },
           ]
         },
       ]
     },
     {
-      id: "android-judge", title: "判断题", count: 30,
+      id: "ml-judge", title: "判断题", count: 10,
       groups: [
         {
-          id: "android-judge", type: "judge",
-          title: "判断题", count: 30,
+          id: "ml-judge", type: "judge",
+          title: "判断题", count: 10,
           items: [
-            { q: "Bundle可以存放基本类型、字符串，配合Intent传递数据。", a: true, e: "Bundle 内部是键值对容器，支持基本类型、String 及其数组，可放入 Intent 随组件跳转传递。" },
+            { q: "集成学习通过构建并结合多个学习器来提升性能。（ ）", a: true, e: "集成学习通过构建多个个体学习器，并采用投票、加权等方式结合其预测结果，从而提升整体性能。" },
+            { q: "过拟合可以彻底避免。（ ）", a: false, e: "过拟合无法被彻底避免，只能通过增加数据、正则化、早停、交叉验证等方法缓解。" },
+            { q: "决策树学习的目的是为了产生一棵泛化能力强，即处理未见示例能力强的决策树。（ ）", a: true, e: "决策树学习不仅要拟合训练数据，还要通过合理划分和剪枝等方式提高对未知样本的泛化能力。" },
             {
-              q: "Activity 的 onDestroy() 方法一定都会被系统调用。",
-              a: false,
-              e: "onDestroy 只在 Activity 正常销毁时调用，若进程被系统直接杀死则不会执行，所以不能把必须执行的逻辑放在这里。",
-            },
-            {
-              q: "LinearLayout 可以设置水平或者垂直方向排列控件。",
+              q: "只拥有一层功能神经元（能进行激活函数处理）的感知机学习能力依然很强，能解决异或这样的非线性可分问题。（ ）",
               a: true,
-              e: "LinearLayout 通过 android:orientation 指定 horizontal 或 vertical 排列子控件。",
+              e: "题目中的单层功能神经元可以进行激活函数处理，具备非线性变换能力，因此能够解决异或这类非线性可分问题。",
             },
+            { q: "训练过程使用的数据称为测试数据。（ ）", a: false, e: "训练过程使用的数据称为训练数据；测试数据用于评估模型在未见数据上的表现。" },
+            { q: "分类任务预测的是连续值。（ ）", a: false, e: "分类任务预测离散类别，回归任务才预测连续值。" },
             {
-              q: "可以在子线程直接调用 TextView.setText() 更新界面。",
-              a: false,
-              e: "UI 控件只能在主线程更新，子线程调用 setText 会抛出 CalledFromWrongThreadException。",
-            },
-            {
-              q: "onPause()执行完毕后，Activity已经销毁释放内存。",
-              a: false,
-              e: "onPause 只是失去焦点，Activity 实例仍然存在；即使 onStop 之后也未被销毁，只有 onDestroy 才释放资源。",
-            },
-            { q: "SharedPreferences适合存储上万条商品记录这类大量结构化数据。", a: false, e: "SharedPreferences 适合少量键值配置，上万条商品记录应使用 SQLite 等数据库存储。" },
-            { q: "网络请求属于耗时操作，应当放到子线程执行，避免 ANR。", a: true, e: "网络请求属于耗时操作，放在主线程会阻塞 UI 导致 ANR，应放到子线程或使用异步框架执行。" },
-            {
-              q: "Android 动态权限（危险权限）需要在代码中申请，不能只在清单文件声明。",
+              q: "在高维情形下出现的数据样本稀疏、距离计算困难等问题是所有机器学习方法共同面临的严重障碍，被称为维数灾难。（ ）",
               a: true,
-              e: "危险权限除在清单声明外，还必须在运行时通过 requestPermissions 动态申请并处理用户的授权结果。",
+              e: "维数灾难描述的是维度增加后样本稀疏、距离区分度下降、计算量增大等问题，是高维机器学习中的重要障碍。",
             },
-            {
-              q: "ContentProvider 使用 Uri 来标识要访问的数据。",
-              a: true,
-              e: "ContentProvider 对外以 content:// 形式的 Uri 标识数据，配合 ContentResolver 增删改查。",
-            },
-            { q: "允许直接在子线程修改 TextView 文字。", a: false, e: "子线程直接操作 UI 会抛异常，必须切回主线程更新控件。" },
-            { q: "onRestart()在Activity从停止状态重新变为可见时调用。", a: true, e: "Activity 从停止状态重新启动时先调用 onRestart，再依次走 onStart、onResume。" },
-            { q: "Activity的onStart()代表界面已经对用户可见，但还不能交互。", a: true, e: "onStart 时界面已可见但未获得焦点，进入 onResume 后才可交互。" },
-            { q: "显式Intent适合拨号、打开网页这类调用系统程序场景。", a: false, e: "拨号、打开网页这类调用系统程序的场景应使用隐式 Intent，显式 Intent 指定类名，用于应用内部跳转。" },
-            { q: "wrap_content代表控件尺寸自适应自身内容。", a: true, e: "wrap_content 表示控件尺寸由内容自适应决定。" },
-            { q: "显式Intent指定目标Class，多用于本应用内部页面跳转。", a: true, e: "显式 Intent 指定目标类，常用于同一应用内的页面跳转。" },
-            { q: "Service销毁时会调用onDestroy()释放资源。", a: true, e: "Service 销毁时回调 onDestroy，用于释放线程、监听器等资源。" },
-            { q: "SQLite支持增删改查、事务，适合大量结构化数据。", a: true, e: "SQLite 支持增删改查和事务，适合大量结构化数据。" },
-            { q: "BroadcastReceiver 接收广播只能静态注册，不能动态注册。", a: false, e: "广播接收者既可静态注册（清单文件声明），也可动态注册（代码中 registerReceiver）。" },
-            { q: "SQLite 是轻量级关系型数据库，不需要单独启动数据库服务。", a: true, e: "SQLite 是进程内的轻量级数据库引擎，不需要单独启动数据库服务。" },
-            { q: "可以在子线程直接修改UI控件。", a: false, e: "UI 更新只能在主线程进行，子线程修改控件会抛异常。" },
-            { q: "危险权限除了清单声明，代码中还需要动态申请并判断用户授权。", a: true, e: "危险权限既要在清单声明，也要在运行时动态申请，并根据授权结果决定后续逻辑。" },
-            { q: "Intent不可以同时携带多个基础类型数据。", a: false, e: "Intent 可通过多次 putExtra 或放入 Bundle 的方式同时携带多个基础类型数据。" },
-            { q: "BroadcastReceiver既可以接收系统广播，也可以接收自定义广播。", a: true, e: "BroadcastReceiver 既能接收系统广播，也能接收应用自定义广播。" },
-            { q: "ConstraintLayout依靠约束定位控件，降低布局嵌套层级。", a: true, e: "ConstraintLayout 通过约束关系定位控件，可减少布局嵌套层级，提升绘制效率。" },
-            { q: "FrameLayout中子控件默认左上角对齐，互相叠加。", a: true, e: "FrameLayout 中子控件默认按左上角对齐并层层叠加。" },
-            { q: "SharedPreferences会在App卸载时自动清除保存的数据。", a: true, e: "SharedPreferences 保存在应用私有目录，卸载应用时随应用数据一起被清除。" },
-            { q: "BroadcastReceiver一旦注册，一定可以接收到所有系统广播。", a: false, e: "部分系统广播（如屏幕开关、电量变化）只能动态注册；静态注册也需 action 匹配且有相应权限限制。" },
-            { q: "Handler 的 Message 可以携带简单数据，通过 what 区分消息类型。", a: true, e: "Message 可用 what 标识消息类型，用 arg1、arg2、obj 携带简单数据。" },
-            { q: "Service 开启之后默认可以和用户交互，自带页面。", a: false, e: "Service 没有界面，不能与用户直接交互，需要界面时应配合 Notification 或 Activity。" },
-            { q: "所有权限只需要在清单文件静态声明，不需要动态申请。", a: false, e: "危险权限必须在运行时动态申请，仅在清单声明时系统会拒绝相关操作。" },
-          ]
-        },
-      ]
-    },
-    {
-      id: "android-short", title: "简答题", count: 12,
-      groups: [
-        {
-          id: "android-short", type: "short",
-          title: "简答题", count: 12,
-          items: [
-            {
-              q: "写出Activity七个生命周期回调方法，并简述onPause、onStop、onDestroy的作用。",
-              a: "onCreate、onStart、onResume、onPause、onStop、onRestart、onDestroy\nonPause：失去焦点，界面可见；onStop：界面不可见，实例仍在内存；onDestroy：Activity 销毁，释放资源。",
-            },
-            {
-              q: "简述 Activity 的完整生命周期的七个回调方法及其基本作用。",
-              a: "onCreate：创建，初始化；onStart：可见；onResume：可交互；\nonPause：失去焦点；onStop：不可见；onRestart：重新启动；onDestroy：销毁回收",
-            },
-            {
-              q: "什么是ANR？为什么网络请求、大文件读取不能放在UI主线程？",
-              a: "ANR：Application Not Responding 应用无响应。主线程负责 UI 刷新；耗时操作阻塞主线程，用户无法交互，系统弹出 ANR。",
-            },
-            {
-              q: "简述 Android 中静态注册广播和动态注册广播的区别。",
-              a: "静态注册：在 AndroidManifest 中声明，App 未启动也可接收广播；灵活性差，部分广播限制静态接收。 动态注册：代码中 registerReceiver，跟随组件生命周期，组件销毁要反注册；灵活，App 运行时接收。",
-            },
-            {
-              q: "简述显式Intent与隐式Intent的区别和适用场景。",
-              a: "显式 Intent：指定目标 Class，本 App 内跳转；隐式 Intent：action/category/data 匹配，调用系统功能、跨应用。",
-            },
-            { q: "简述SharedPreferences、文件存储、SQLite三种本地持久化方案以及适用场景。", a: "SP：少量配置键值；文件：文本、二进制文件；SQLite：大量结构化数据，支持复杂查询。" },
-            {
-              q: "简述Activity从打开、按下Home键回到桌面，再切回来，最后关闭页面，依次触发的生命周期方法。",
-              a: "打开：onCreate→onStart→onResume；按 Home：onPause→onStop；切回来：onRestart→onStart→onResume；关闭：onPause→onStop→onDestroy",
-            },
-            {
-              q: "简述 Handler 消息机制的组成以及简单工作流程。",
-              a: "组成：Handler、Message、MessageQueue、Looper。 流程：子线程发 Message 给 Handler → 消息入队 → Looper 循环取出消息 → Handler 回调 handleMessage 在主线程处理。",
-            },
-            { q: "简述Intent的作用，以及显式Intent和隐式Intent的使用区别。", a: "Intent：页面跳转、组件通信、携带数据。显式指定 Class 用于内部跳转；隐式靠 action 匹配，调用系统功能。" },
-            {
-              q: "简述 Android 中 Service 的两种启动方式（startService、bindService）以及各自特点。",
-              a: "startService：启动后后台长期运行，调用者和 Service 解绑后仍然运行；bindService：绑定方式，调用者销毁，Service 一般跟着销毁，可以进行通信。",
-            },
-            { q: "什么是主线程？为什么Android设计规则要求UI操作只能在主线程？", a: "主线程即 UI 线程，App 启动默认线程；UI 控件不是线程安全，多线程并发修改会引发异常，所以统一规定只能主线程更新 UI。" },
-            {
-              q: "说明 Android 危险权限为什么需要动态申请，以及大致申请流程。",
-              a: "目的：保护用户隐私，防止应用私自获取敏感信息； 流程：判断是否已经拥有权限 → 没有则调用 requestPermissions 申请 → 在回调 onRequestPermissionsResult 接收授权结果。",
-            },
-          ]
-        },
-      ]
-    },
-    {
-      id: "android-analysis", title: "程序分析题", count: 3,
-      groups: [
-        {
-          id: "android-analysis", type: "short",
-          title: "程序分析题", count: 3,
-          items: [
-            {
-              q: "有一段 Android 代码需求：点击按钮，开启子线程使用 HttpURLConnection 请求网络 JSON 天气数据，拿到数据后更新页面上的 TextView 展示天气信息。\n问题：\n（1）直接在子线程里调用 TextView.setText() 会出现什么问题？（3 分）\n（2）请说明正确实现该需求的思路，包含权限、线程、UI 更新要点。（7 分）",
-              a: "（1）报错：子线程不能更新 UI，抛出 CalledFromWrongThreadException 异常。\n（2）要点：清单添加 INTERNET 权限；网络请求放到子线程；拿到结果后通过 Handler 切换回主线程；主线程执行 setText 更新 TextView；增加异常捕获，处理网络异常。",
-            },
-            {
-              q: "阅读Java代码：\n```\nIntent intent= new Intent(MainActivity.this, StudentActivity.class);\nBundle bundle = new Bundle();\nbundle.putString(\"stuName\",\"王浩\");\nbundle.putInt(\"stuAge\",19);\nintent.putExtras(bundle);\nstartActivity(intent);\n```\n①说明代码功能（4 分）\n②写出StudentActivity中接收这两个参数的Java代码（6 分）",
-              a: "（1）MainActivity 使用显式 Intent 跳转 StudentActivity，Bundle 传递 stuName 字符串、stuAge 整型。\n（2）\n```\nIntent intent = getIntent();\nif(intent != null){\n    Bundle b = intent.getExtras();\n    if(b != null){\n        String name = b.getString(\"stuName\");\n        int age = b.getInt(\"stuAge\");\n    }\n}\n```",
-            },
-            {
-              q: "阅读代码：\n```\nIntent intent = new Intent(MainActivity.this, BookActivity.class);\nBundle bundle = new Bundle();\nbundle.putString(\"bookName\",\"Android开发入门\");\nbundle.putFloat(\"price\",49.9f);\nintent.putExtra(bundle);\nstartActivity(intent);\n```\n①简述代码功能（4 分）\n②写出BookActivity中接收bookName、price的Java代码（6 分）",
-              a: "（1）MainActivity 跳转到 BookActivity，直接通过 putExtra 传递 bookName 字符串、price 浮点型。\n（2）\n```\nIntent intent = getIntent();\nif(intent != null){\n    Bundle b = intent.getExtras();\n    if(b != null){\n        String name = b.getString(\"bookName\");\n        float price = b.getFloat(\"price\");\n    }\n}\n```",
-            },
-          ]
-        },
-      ]
-    },
-    {
-      id: "android-design", title: "程序设计题", count: 6,
-      groups: [
-        {
-          id: "android-design", type: "short",
-          title: "程序设计题", count: 6,
-          items: [
-            {
-              q: "需求：制作登录页面。包含控件：用户名（EditText）、密码（EditText）、登录（Button）。\n逻辑：点击“登录”时，获取输入；如果用户名或密码为空，弹出Toast提示；如果都不为空，则跳转到 HomeActivity。\n要求：①需要哪些基础控件；②简述实现思路；③写出按钮点击核心Java代码。",
-              a: "① 控件：EditText 用户名、EditText 密码、Button 登录，外层布局 LinearLayout/ConstraintLayout\n② 思路：布局编写 → findViewById 绑定控件 → 设置点击监听 → 获取文本 trim → 判断空 → Toast 或者跳转\n③\n```\nbtnLogin.setOnClickListener(v->{\n    String name = etName.getText().toString().trim();\n    String pwd = etPwd.getText().toString().trim();\n    if(name.isEmpty()||pwd.isEmpty()){\n        Toast.makeText(this,\"用户名或密码不能为空\",Toast.LENGTH_SHORT).show();\n    }else{\n        startActivity(new Intent(this,HomeActivity.class));\n    }\n});\n```",
-            },
-            {
-              q: "请设计一个简易天气查询 App（Java Android），描述整体方案：组件选择、权限配置、网络请求方案、线程通信方案、JSON 解析方案，同时说明开发中需要规避的风险（ANR、主线程更新 UI、网络权限）。",
-              a: "组件：一个 Activity + 布局放按钮、文本；权限：INTERNET；\n网络：HttpURLConnection GET 请求；\n线程：新开子线程请求网络，Handler 切主线程；\n解析：Gson 解析返回 JSON；\n风险：耗时网络不放主线程防 ANR；子线程不更新 UI；适配网络异常。",
-            },
-            {
-              q: "需求：注册页面，包含用户名（EditText）、密码（EditText）、确认密码（EditText）、注册（Button）。\n校验规则：如果用户名、密码为空，Toast提示相应信息；\n如果密码和确认密码不一致，Toast提示相应信息；\n校验全部通过跳转到LoginActivity。\n要求：①需要哪些控件；②简述实现思路；③写出按钮点击核心代码。",
-              a: "① 控件：3 个 EditText（用户名、密码、确认密码）、Button 注册\n② 思路：布局绑定控件；点击获取文本；依次判空、判断密码相等；校验通过跳转。\n③\n```\nbtnReg.setOnClickListener(v->{\n    String user = etUser.getText().toString().trim();\n    String p1 = etPwd.getText().toString().trim();\n    String p2 = etPwd2.getText().toString().trim();\n    if(user.isEmpty()||p1.isEmpty()||p2.isEmpty()){\n        Toast.makeText(this,\"信息不能为空\",Toast.LENGTH_SHORT).show();\n    }else if(!p1.equals(p2)){\n        Toast.makeText(this,\"两次密码不一致\",Toast.LENGTH_SHORT).show();\n    }else{\n        startActivity(new Intent(this,LoginActivity.class));\n    }\n});\n```",
-            },
-            {
-              q: "需求：开发一个简单计数功能，界面有一个TextView显示计数数字，两个 Button：“+”按钮、“清零”按钮。点击“+”按钮，数字 + 1；点击“清零”按钮，数字归零。\n要求：①需要哪些控件；②简述实现思路；③写出两个按钮点击事件核心代码。",
-              a: "① 控件：TextView、Button（+1）、Button（清零）\n② 思路：定义成员变量 count；加号点击 count++ 赋值给 TextView；清零点击 count=0 赋值。\n③\n```\nprivate int count = 0;\nbtnAdd.setOnClickListener(v->{\n    count++;\n    tvCount.setText(count+\"\");\n});\nbtnClear.setOnClickListener(v->{\n    count = 0;\n    tvCount.setText(count+\"\");\n});\n```",
-            },
-            {
-              q: "需求：使用SharedPreferences实现“记住用户名”功能。打开登录页时，如果之前保存过用户名，自动回显到用户名输入框；登录成功后，保存本次输入的用户名。\n要求：①简述SharedPreferences读写的核心思路；②写出保存用户名、读取用户名的关键代码片段。",
-              a: "① 思路：获取 SharedPreferences 对象，Editor 编辑对象；putString 保存；getString 读取；apply 提交。打开页面读取回显；登录成功保存。\n②\n```\n//保存\nSharedPreferences sp = getSharedPreferences(\"user\",MODE_PRIVATE);\nSharedPreferences.Editor editor = sp.edit();\neditor.putString(\"username\",name);\neditor.apply();\n//读取\nString uname = sp.getString(\"username\",\"\");\netName.setText(uname);\n```",
-            },
-            {
-              q: "对比 Android 三种数据存储方式：SharedPreferences、SQLite 数据库、ContentProvider，分别说明各自适用场景、优缺点。",
-              a: "SharedPreferences：键值对，适合少量简单配置；优点简单，缺点不适合大量结构化数据；\nSQLite：关系数据库，适合大量结构化数据、复杂查询；支持事务；开销更大；\nContentProvider：跨应用数据共享；封装数据，对外提供统一 Uri 访问；适合不同 App 之间数据交换，本身不是存储，是访问中间层。",
-            },
+            { q: "朴素贝叶斯分类器适当考虑一部分属性间的相互依赖信息。（ ）", a: false, e: "朴素贝叶斯假设给定类别后属性之间相互独立，并不考虑属性间的依赖关系；考虑属性依赖的是贝叶斯网络等方法。" },
+            { q: "奥卡姆剃刀原则：即“若有多个假设与观察一致，选最简单的一个”。（ ）", a: true, e: "奥卡姆剃刀原则认为，当多个假设都能解释观察结果时，应优先选择更简单的假设。" },
+            { q: "回归任务最常用的性能度量是“查准率和查全率”。（ ）", a: false, e: "查准率和查全率主要用于分类任务；回归任务常使用均方误差、平均绝对误差、决定系数等指标。" },
           ]
         },
       ]
