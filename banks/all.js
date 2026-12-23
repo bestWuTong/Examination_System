@@ -1,5 +1,5 @@
 /* ==========================================================================
-   题库数据 · 3 个科目 / 12 个题库 / 296 题
+   题库数据 · 3 个科目 / 12 个题库 / 290 题
    由 tools/build_banks.py 从「原始题库」自动生成，请勿手工编辑。
    更新方式：修改「原始题库」中的 docx，再运行 python tools/build_banks.py
    ========================================================================== */
@@ -466,7 +466,7 @@ ExamLibrary.add({
 });
 
 /* ------------------------------------------------------------------------
-   Web 系统开发与设计 · 5 个题库 · 162 题
+   Web 系统开发与设计 · 5 个题库 · 157 题
    ------------------------------------------------------------------------ */
 
 ExamLibrary.add({
@@ -474,11 +474,11 @@ ExamLibrary.add({
   title: "Web 系统开发与设计",
   banks: [
     {
-      id: "web-single", title: "单选题", count: 47,
+      id: "web-single", title: "单选题", count: 45,
       groups: [
         {
           id: "web-single", type: "single",
-          title: "单选题", count: 47,
+          title: "单选题", count: 45,
           items: [
             {
               q: "在Servlet中，处理HTTP GET请求的方法是",
@@ -703,12 +703,6 @@ ExamLibrary.add({
               e: "重定向是浏览器发起的新请求，两次请求之间 request 域不共享，不能通过 request 传递数据；转发是服务器内部行为，可通过 request 传数据、地址栏不变。",
             },
             {
-              q: "在Servlet中，处理GET请求的方法是？",
-              o: ["service()", "doGet()", "init()", "doPost()"],
-              a: "B",
-              e: "Servlet 针对不同 HTTP 方法提供对应处理方法，GET 请求由 doGet() 处理，POST 请求由 doPost() 处理；service() 是分发请求的入口方法，init() 是初始化方法。",
-            },
-            {
               q: "在JSP中，<c:if> 标签的test属性用于",
               o: ["指定判断条件", "指定循环次数", "指定变量名", "指定输出格式"],
               a: "A",
@@ -751,12 +745,6 @@ ExamLibrary.add({
               e: "Session 由服务器创建，会话标识 JSESSIONID 默认通过 Cookie 在客户端与服务器之间传递；Cookie 可存储中文（需编码），Cookie 存客户端、Session 存服务器端，故 B、C 错；只有未设置 Max-Age 的会话级 Cookie 才随浏览器关闭而失效，D 表述不成立。",
             },
             {
-              q: "JSP最终会被Web容器翻译成",
-              o: ["HTML文件", "XML文件", "JavaScript文件", "Java类（Servlet）"],
-              a: "D",
-              e: "JSP 在第一次被访问时会被 Web 容器翻译成 Java 源文件（即 Servlet），再编译为 class 执行，最终向浏览器输出 HTML。",
-            },
-            {
               q: "在Java Web开发中，Servlet的主要作用是什么？",
               o: ["实现前端页面的动态效果", "用于部署Web应用到服务器", "负责处理客户端的HTTP请求并生成响应", "用于数据库连接和事务管理"],
               a: "C",
@@ -767,11 +755,11 @@ ExamLibrary.add({
       ]
     },
     {
-      id: "web-judge", title: "判断题", count: 41,
+      id: "web-judge", title: "判断题", count: 40,
       groups: [
         {
           id: "web-judge", type: "judge",
-          title: "判断题", count: 41,
+          title: "判断题", count: 40,
           items: [
             {
               q: "请求转发（forward）会导致浏览器的地址栏URL发生变化。",
@@ -808,7 +796,6 @@ ExamLibrary.add({
               e: "Spring Boot 内嵌 Tomcat 等 Web 容器，打包后可直接通过 java -jar 运行，无需部署到外置 Tomcat。",
             },
             { q: "Spring Boot中 @Autowired 可以自动注入Bean。", a: true, e: "@Autowired 可自动注入 Spring 容器中的 Bean，实现依赖注入。" },
-            { q: "Spring Boot项目必须使用外置Tomcat才能运行。", a: false, e: "Spring Boot 内嵌 Web 容器，可直接 java -jar 运行，不必部署到外置 Tomcat。" },
             { q: "Cookie存储在服务器端，Session存储在客户端。", a: false, e: "Cookie 存储在客户端浏览器，Session 存储在服务器端，题干说法正好相反。" },
             { q: "Spring的AOP可以实现日志记录、权限控制等横切功能。", a: true, e: "AOP 可把日志、权限校验等横切关注点抽取为切面，织入目标方法前后。" },
             {
@@ -891,11 +878,11 @@ ExamLibrary.add({
       ]
     },
     {
-      id: "web-multi", title: "多选题", count: 23,
+      id: "web-multi", title: "多选题", count: 22,
       groups: [
         {
           id: "web-multi", type: "multi",
-          title: "多选题", count: 23,
+          title: "多选题", count: 22,
           items: [
             {
               q: "以下关于Spring Boot多环境配置的说法，正确的有",
@@ -962,12 +949,6 @@ ExamLibrary.add({
               o: ["application作用范围仅当前会话有效", "pageContext作用范围最小，仅当前页面有效", "session作用范围是一个用户会话", "request作用范围是一次请求（含转发）"],
               a: "BCD",
               e: "pageContext 范围最小仅当前页面，session 覆盖一次会话，request 覆盖一次请求（含转发）；application 是整个 Web 应用共享，不是单个会话，故 A 错。",
-            },
-            {
-              q: "以下关于 HttpServletRequest 对象的说法，正确的有",
-              o: ["getRequestDispatcher() 用于获取请求转发器", "getParameter() 用于获取请求参数", "setAttribute() 用于存储请求级数据", "getSession() 用于获取当前会话"],
-              a: "ABCD",
-              e: "getRequestDispatcher 取转发器、getParameter 取参数、setAttribute 存请求级数据、getSession 取会话，四项均正确。",
             },
             {
               q: "以下属于Spring常用注解的有",
@@ -1133,11 +1114,11 @@ ExamLibrary.add({
       ]
     },
     {
-      id: "web-short", title: "简答题", count: 33,
+      id: "web-short", title: "简答题", count: 32,
       groups: [
         {
           id: "web-short", type: "short",
-          title: "简答题", count: 33,
+          title: "简答题", count: 32,
           items: [
             {
               q: "简述转发（forward）和重定向（sendRedirect）的两个主要区别。",
@@ -1175,10 +1156,6 @@ ExamLibrary.add({
             {
               q: "简述Cookie和Session的区别（至少2点）。",
               a: "Cookie存客户端，Session存服务器端，这是两者最核心的区别。\n（1）存储位置：Cookie在浏览器本地，Session在服务器\n（2）容量：Cookie单个不超4KB，Session无硬性限制\n（3）安全性：Cookie可被查看篡改，Session数据不可见\n（4）依赖关系：Session靠Cookie传SessionID识别用户",
-            },
-            {
-              q: "简述Spring Boot相比传统SSM框架的两个主要优势。",
-              a: "Spring Boot优势：\n1. 自动配置：根据依赖自动配置，无需手动编写大量XML；\n2. 起步依赖：通过starter一键引入全套依赖，无需纠结版本；\n3. 内嵌容器：直接运行main方法启动Web服务，无需部署到外置Tomcat；\n4. Actuator监控：提供生产级的健康检查、监控端点；\n5. 简化部署：打包成可执行的Jar包，java -jar即可运行；\n6. 多环境配置",
             },
             {
               q: "请写出Spring MVC中接收前端参数的3种方式（用注解说明）。",
@@ -1276,7 +1253,7 @@ ExamLibrary.add({
 });
 
 /* ------------------------------------------------------------------------
-   机器学习 · 2 个题库 · 38 题
+   机器学习 · 2 个题库 · 37 题
    ------------------------------------------------------------------------ */
 
 ExamLibrary.add({
@@ -1284,11 +1261,11 @@ ExamLibrary.add({
   title: "机器学习",
   banks: [
     {
-      id: "ml-single", title: "单选题", count: 28,
+      id: "ml-single", title: "单选题", count: 27,
       groups: [
         {
           id: "ml-single", type: "single",
-          title: "单选题", count: 28,
+          title: "单选题", count: 27,
           items: [
             {
               q: "PCA方法满足的重要性质是（ ）。",
@@ -1363,12 +1340,6 @@ ExamLibrary.add({
               o: ["AdaBoost", "Bagging", "随机森林", "以上选项都是"],
               a: "D",
               e: "AdaBoost 是 Boosting 的代表算法，Bagging 是并行集成方法，随机森林则是基于 Bagging 的决策树集成方法，因此三项均正确。",
-            },
-            {
-              q: "我们希望模型在未见样本上表现好，这一能力通常被称作模型的（ ）能力。",
-              o: ["泛化能力", "建模能力", "学习能力", "拟合能力"],
-              a: "A",
-              e: "模型在未见样本上的表现称为泛化能力；模型不仅要拟合训练集，还要具有良好的泛化能力。",
             },
             {
               q: "机器学习利用经验，必须对以下（ ）进行分析。",

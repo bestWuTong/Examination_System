@@ -378,30 +378,18 @@ TYPE_ORDER = ["single", "judge", "multi", "blank", "short", "analysis", "design"
 
 
 def merge_groups(groups, warnings, source):
-    """把一份或多份试卷里的题目按题型合并。
-
-    去重只认题干（忽略空白差异）：题干相同即视为同一道题，只保留最先出现的
-    那一条；后面再出现的一律丢弃，哪怕答案或解析不同。
-    """
+    """把一份或多份试卷里的题目按题型合并，全部保留，不做去重。"""
     merged = {}
-    duplicates = 0
 
     for group in groups:
         kind = section_of(group["title"])
         slot = merged.get(kind)
         if slot is None:
-            slot = {"type": group["type"], "title": group["title"], "items": [], "seen": set()}
+            slot = {"type": group["type"], "title": group["title"], "items": []}
             merged[kind] = slot
+        slot["items"].extend(group["items"])
 
-        for item in group["items"]:
-            norm_q = re.sub(r"\s+", "", item["q"])
-            if norm_q in slot["seen"]:
-                duplicates += 1
-                continue
-            slot["seen"].add(norm_q)
-            slot["items"].append(item)
-
-    return merged, duplicates
+    return merged
 
 
 def build_subject(subject_dir):
@@ -416,7 +404,7 @@ def build_subject(subject_dir):
         if groups:
             parsed.extend(groups)
 
-    merged, duplicates = merge_groups(parsed, warnings, name)
+    merged = merge_groups(parsed, warnings, name)
 
     order = TYPE_ORDER + [k for k in merged if k not in TYPE_ORDER]
     banks = []
@@ -437,7 +425,7 @@ def build_subject(subject_dir):
             }],
         })
 
-    return key, pretty(name), banks, warnings, duplicates
+    return key, pretty(name), banks, warnings
 
 
 def render_subject(subject_key, subject_name, banks):
@@ -496,10 +484,9 @@ def main():
     report = []
     total_all = 0
     bank_all = 0
-    dup_all = 0
 
     for subject in subjects:
-        key, name, banks, subject_warnings, duplicates = build_subject(os.path.join(SRC_DIR, subject))
+        key, name, banks, subject_warnings = build_subject(os.path.join(SRC_DIR, subject))
         warnings.extend(subject_warnings)
         if not banks:
             warnings.append(f"{subject}: 未解析出任何题目")
@@ -508,7 +495,6 @@ def main():
         blocks.extend(lines)
         total_all += total
         bank_all += len(banks)
-        dup_all += duplicates
         report.append((name, banks, total))
 
     if not blocks:
@@ -531,7 +517,7 @@ def main():
     for name, banks, total in report:
         detail = "、".join(f"{b['title']} {sum(len(g['items']) for g in b['groups'])}题" for b in banks)
         print(f"[OK] {name}  ({detail}，共 {total} 题)")
-    print(f"\n生成 banks/all.js：{total_all} 题" + (f"（合并时去掉 {dup_all} 道重复题）" if dup_all else ""))
+    print(f"\n生成 banks/all.js：{total_all} 题")
 
     if warnings:
         print("\n[提示]")
