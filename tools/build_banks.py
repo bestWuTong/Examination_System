@@ -66,6 +66,8 @@ def type_of(title):
 SPECIAL_SECTIONS = [
     ("程序分析", "analysis"),
     ("程序设计", "design"),
+    ("名词解释", "term"),
+    ("综合应用", "application"),
 ]
 
 
@@ -253,6 +255,13 @@ def parse_document(path, warnings):
             ref = REF_RE.match(text)
             expl = EXPL_RE.match(text)
             if ans and raw is not None:
+                if group is not None and group["type"] == "short":
+                    # 主观题也可能用【答案】标记，整段都算参考答案
+                    mode = "ref"
+                    tail = ans.group(1).strip()
+                    if tail:
+                        raw["ref"].append(("p", tail))
+                    continue
                 raw["answer"] = ans.group(1).strip()
                 mode = "done"
                 continue
@@ -374,7 +383,7 @@ def dump_array(value):
     return dump_string(value)
 
 
-TYPE_ORDER = ["single", "judge", "multi", "blank", "short", "analysis", "design"]
+TYPE_ORDER = ["single", "judge", "multi", "blank", "term", "short", "application", "analysis", "design"]
 
 
 def merge_groups(groups, warnings, source):
