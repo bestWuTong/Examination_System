@@ -282,19 +282,23 @@ body.is-entering #syncEntry { animation: enterRiseLg .64s var(--ease-ios) .34s b
 .topbar::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 -36px;
   pointer-events: none;
-  background: var(--bar);
+  background: linear-gradient(to bottom, var(--bar) 0%, var(--bar) calc(100% - 40px), transparent 100%);
   opacity: 0;
   transition: opacity .3s;
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-  border-bottom: .5px solid transparent;
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px),
+    rgba(0, 0, 0, .86) calc(100% - 32px), rgba(0, 0, 0, .58) calc(100% - 22px),
+    rgba(0, 0, 0, .24) calc(100% - 11px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px),
+    rgba(0, 0, 0, .86) calc(100% - 32px), rgba(0, 0, 0, .58) calc(100% - 22px),
+    rgba(0, 0, 0, .24) calc(100% - 11px), transparent 100%);
 }
 
 .topbar.is-stuck::before {
   opacity: 1;
-  border-bottom-color: var(--sep);
 }
 
 .topbar.is-hidden { transform: translateY(-102%); }
@@ -302,21 +306,23 @@ body.is-entering #syncEntry { animation: enterRiseLg .64s var(--ease-ios) .34s b
 .topbar-inner {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px;
+  gap: 0 14px;
   width: min(760px, 100%);
   margin: 0 auto;
   padding: 0 22px;
 }
 
-/* 搜索条 */
+/* 搜索条：移动端独占第二行，PC 端放进标题与工具按钮之间 */
 .search-strip {
   position: relative;
   z-index: 1;
-  width: min(760px, 100%);
-  margin: 10px auto 0;
-  padding: 0 22px;
+  order: 3;
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 10px 0 0;
 }
 
 .search-field {
@@ -744,7 +750,7 @@ body.is-entering #syncEntry { animation: enterRiseLg .64s var(--ease-ios) .34s b
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 20px calc(env(safe-area-inset-bottom) + 40px);
+  padding: calc(var(--bar-h, 64px) + 4px) 20px calc(env(safe-area-inset-bottom) + 40px);
 }
 
 .search-inner { width: min(760px, 100%); margin: 0 auto; }
@@ -1085,7 +1091,7 @@ body.is-entering #syncEntry { animation: enterRiseLg .64s var(--ease-ios) .34s b
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 6px 20px 26px;
+  padding: calc(var(--bar-h, 64px) + 6px) 20px 26px;
   touch-action: pan-y;
   min-height: 0;
 }
@@ -2101,6 +2107,50 @@ pre.code code { font-family: inherit; white-space: pre; }
   margin: 0 auto;
 }
 
+/* 顶部栏改为浮在内容上方的渐变毛玻璃：滚动内容从下方穿过时柔和模糊淡出，不再有硬边界线。
+   栏高度由 JS 写入 --bar-h，滚动区据此留出初始内边距。 */
+.reader-bar,
+.mistakes-bar,
+.detail-bar,
+.search-bar,
+.session-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  margin: 0 auto;
+}
+
+.reader-bar::before,
+.mistakes-bar::before,
+.detail-bar::before,
+.search-bar::before,
+.session-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -36px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .28s var(--ease);
+  background: linear-gradient(to bottom, var(--bar) 0%, var(--bar) calc(100% - 40px), transparent 100%);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px),
+    rgba(0, 0, 0, .86) calc(100% - 32px), rgba(0, 0, 0, .58) calc(100% - 22px),
+    rgba(0, 0, 0, .24) calc(100% - 11px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px),
+    rgba(0, 0, 0, .86) calc(100% - 32px), rgba(0, 0, 0, .58) calc(100% - 22px),
+    rgba(0, 0, 0, .24) calc(100% - 11px), transparent 100%);
+}
+
+.reader.is-scrolled > .reader-bar::before,
+.mistakes.is-scrolled > .mistakes-bar::before,
+.detail.is-scrolled > .detail-bar::before,
+.search.is-scrolled > .search-bar::before,
+.session.is-scrolled > .session-bar::before { opacity: 1; }
+
 .reader-titles { min-width: 0; flex: 1; }
 .reader-titles h1 {
   font-size: 17px;
@@ -2131,7 +2181,7 @@ pre.code code { font-family: inherit; white-space: pre; }
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 20px calc(env(safe-area-inset-bottom) + 40px);
+  padding: calc(var(--bar-h, 70px) + 4px) 20px calc(env(safe-area-inset-bottom) + 40px);
   min-height: 0;
 }
 
@@ -2342,12 +2392,18 @@ pre.code code { font-family: inherit; white-space: pre; }
   .home-body, .q-scroll, .reader-scroll, .mistakes-scroll, .result-scroll,
   .search-scroll, .detail-scroll { padding-left: 16px; padding-right: 16px; }
   .topbar-inner, .session-bar, .session-foot, .reader-bar, .mistakes-bar, .result-top,
-  .search-bar, .detail-bar, .search-strip { padding-left: 16px; padding-right: 16px; }
+  .search-bar, .detail-bar { padding-left: 16px; padding-right: 16px; }
   .q-card { padding: 22px 18px 20px; border-radius: 26px; }
   .opt { padding: 14px 16px 14px 13px; gap: 11px; }
   .opt-text { font-size: 15.5px; }
   .opt-text { padding-right: 22px; }
   .subject-title { font-size: 18.5px; }
+}
+
+@media (min-width: 640px) {
+  .topbar-inner { flex-wrap: nowrap; align-items: center; gap: 14px; }
+  .tools { padding-bottom: 0; }
+  .search-strip { order: 0; flex: 0 0 240px; width: 240px; max-width: 240px; margin: 0 0 0 auto; }
 }
 
 @media (min-width: 900px) {
@@ -2383,6 +2439,15 @@ pre.code code { font-family: inherit; white-space: pre; }
       <div class="titles">
         <h1 class="large-title">题库</h1>
       </div>
+      <div class="search-strip">
+        <button class="search-field" id="searchEntry" aria-label="搜索题目">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.4"/>
+            <path d="M15.9 15.9l4.3 4.3"/>
+          </svg>
+          <span>搜索题目</span>
+        </button>
+      </div>
       <div class="tools">
         <div class="seg" id="modeSeg" data-mode="practice" role="tablist" aria-label="浏览模式">
           <span class="seg-thumb" aria-hidden="true"></span>
@@ -2405,15 +2470,6 @@ pre.code code { font-family: inherit; white-space: pre; }
           </span>
         </button>
       </div>
-    </div>
-    <div class="search-strip">
-      <button class="search-field" id="searchEntry" aria-label="搜索题目">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.4"/>
-          <path d="M15.9 15.9l4.3 4.3"/>
-        </svg>
-        <span>搜索题目</span>
-      </button>
     </div>
   </header>
 
@@ -4081,21 +4137,47 @@ pre.code code { font-family: inherit; white-space: pre; }
   function resetScrollTop(node) {
     if (!node) return;
     node.scrollTop = 0;
+    var overlay = node.closest('.overlay');
+    if (overlay) overlay.classList.remove('is-scrolled');
     window.requestAnimationFrame(function () {
       node.scrollTop = 0;
       window.setTimeout(function () { node.scrollTop = 0; }, 80);
     });
   }
 
+  function measureOverlayBar(node) {
+    if (!node) return;
+    var bar = node.querySelector('.reader-bar, .mistakes-bar, .detail-bar, .search-bar, .session-bar');
+    if (bar && bar.offsetHeight) node.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+  }
+
   function openOverlay(node) {
     if (!node.hidden && node.classList.contains('is-open')) return;
     node.hidden = false;
+    node.classList.remove('is-scrolled');
+    measureOverlayBar(node);
     void node.offsetWidth;
     node.classList.add('is-open');
     lockCount += 1;
     document.body.classList.add('locked');
     syncHomePush();
   }
+
+  /* 滚动后给浮层加 is-scrolled，顶部栏的渐变毛玻璃才显现；回到顶部即隐藏 */
+  [
+    [els.session, '#qScroll'],
+    [els.reader, '#readerScroll'],
+    [els.mistakes, '#mistakesScroll'],
+    [els.search, '#searchScroll'],
+    [els.detail, '.detail-scroll']
+  ].forEach(function (pair) {
+    var overlay = pair[0];
+    var scroll = overlay && overlay.querySelector(pair[1]);
+    if (!overlay || !scroll) return;
+    scroll.addEventListener('scroll', function () {
+      overlay.classList.toggle('is-scrolled', scroll.scrollTop > 2);
+    }, { passive: true });
+  });
 
   function closeOverlay(node) {
     if (node.hidden) return;
@@ -4117,6 +4199,12 @@ pre.code code { font-family: inherit; white-space: pre; }
     closeOverlay(els.reader);
     state.session = null;
   }
+
+  window.addEventListener('resize', function () {
+    [els.session, els.reader, els.mistakes, els.search, els.detail].forEach(function (node) {
+      if (node && !node.hidden) measureOverlayBar(node);
+    });
+  });
 
   /* ---------------- 组卷 ---------------- */
   function prepare(entry) {
