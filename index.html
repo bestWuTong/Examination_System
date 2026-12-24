@@ -4059,8 +4059,7 @@ pre.code code { font-family: inherit; white-space: pre; }
     els.detailMeta.textContent = prefix + entry.group.title + ' · 第 ' + (entry.index + 1) + ' 题';
     els.detailBody.innerHTML = readerItem(entry.item, entry.group, entry.index);
     openOverlay(els.detail);
-    var scroll = $('.detail-scroll', els.detail);
-    if (scroll) scroll.scrollTop = 0;
+    resetScrollTop($('.detail-scroll', els.detail));
   }
 
   function closeDetail() {
@@ -4076,6 +4075,16 @@ pre.code code { font-family: inherit; white-space: pre; }
       return node && !node.hidden && node.classList.contains('is-open');
     });
     els.home.classList.toggle('is-pushed', covered);
+  }
+
+  /* 浮层从 hidden 切回显示时 scrollTop 会被重置忽略/恢复，这里在显示后及下一帧再钉回顶部 */
+  function resetScrollTop(node) {
+    if (!node) return;
+    node.scrollTop = 0;
+    window.requestAnimationFrame(function () {
+      node.scrollTop = 0;
+      window.setTimeout(function () { node.scrollTop = 0; }, 80);
+    });
   }
 
   function openOverlay(node) {
@@ -4805,8 +4814,8 @@ pre.code code { font-family: inherit; white-space: pre; }
       '</section>';
     }).join('');
 
-    els.readerScroll.scrollTop = 0;
     openOverlay(els.reader);
+    resetScrollTop(els.readerScroll);
   }
 
   /* ---------------- 动作面板 ---------------- */
