@@ -8,9 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="题库">
 <meta name="format-detection" content="telephone=no">
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+<link rel="preload" as="script" href="banks/all.js">
 <title>考试系统</title>
 <script>
   (function () {
+    window.__examBootAt = (window.performance && performance.now) ? performance.now() : 0;
     try {
       var p = JSON.parse(localStorage.getItem('exam.prefs.v1') || '{}');
       var ok = { light: 1, eye: 1, dark: 1 };
@@ -229,10 +231,62 @@ code.inline-code {
 }
 
 /* ============================================================
+   0.4 启动加载画面
+   ------------------------------------------------------------
+   首屏 HTML 一渲染就盖在最上层，等题库脚本加载完、首页列表
+   渲染完成后由 revealHome() 淡出，再播首页入场动画。
+   ============================================================ */
+body.is-loading { overflow: hidden; }
+
+.boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  background: var(--bg);
+  color: var(--label);
+  opacity: 1;
+  transition: opacity .45s var(--ease);
+}
+
+.boot-loader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 粗圆弧转圈：SVG 圆环 + 圆头线帽，矢量边缘在任意旋转角度都圆润 */
+.boot-ring {
+  display: block;
+  width: 60px;
+  height: 60px;
+  color: var(--accent);
+  animation: bootSpin 1.05s linear infinite;
+  will-change: transform;
+}
+
+.boot-ring svg { display: block; }
+
+.boot-text {
+  margin-right: -.12em;   /* 抵消末字后的字距，保证视觉居中 */
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--label);
+}
+
+@keyframes bootSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
    0.5 首屏入场（页面元素依次浮现）
    ------------------------------------------------------------
-   打开页面时顶栏 → 搜索 → 错题入口 → 科目卡片 → 同步逐级上浮淡入，
-   全部元素错落结束约 1.0s。动画只挂在 body.is-entering 下，
+   加载画面淡出时给 body 挂上 is-entering，顶栏 → 搜索 → 错题入口
+   → 科目卡片 → 同步逐级上浮淡入，全部元素错落结束约 1.0s。
    播完后 JS 摘掉该类，后续 renderHome 重渲染不会再重播。
    ============================================================ */
 body.is-entering .topbar-inner { animation: enterRiseSm .62s var(--ease-ios) .02s both; }
@@ -2431,7 +2485,16 @@ pre.code code { font-family: inherit; white-space: pre; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
-<body class="is-entering">
+<body class="is-loading">
+
+<div class="boot-loader" id="bootLoader" role="status" aria-label="正在加载题库">
+  <span class="boot-ring" aria-hidden="true">
+    <svg viewBox="0 0 60 60" width="60" height="60" fill="none">
+      <circle cx="30" cy="30" r="25" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="112 200"></circle>
+    </svg>
+  </span>
+  <span class="boot-text">考试系统</span>
+</div>
 
 <div class="home" id="home">
   <header class="topbar" id="topbar">
@@ -5434,7 +5497,6 @@ pre.code code { font-family: inherit; white-space: pre; }
   }
 
   /* ---------------- 启动 ---------------- */
-  finishEntrance();
   applyTheme();
   mistakes = loadMistakes();
   if (LIBRARY.length) saveMistakes();
@@ -5448,6 +5510,26 @@ pre.code code { font-family: inherit; white-space: pre; }
     item.classList.toggle('is-on', on);
     item.setAttribute('aria-selected', String(on));
   });
+
+  /* 题库已加载、首页列表已渲染：撤掉加载画面，再播首页入场动画。
+     至少停留 500ms，避免缓存命中时一闪而过。 */
+  (function revealHome() {
+    var loader = document.getElementById('bootLoader');
+    if (!loader) return;
+    var elapsed = (window.performance && performance.now) ? performance.now() : 0;
+    var wait = Math.max(0, 500 - elapsed);
+    window.setTimeout(function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-entering');
+      finishEntrance();
+      loader.classList.add('is-done');
+      loader.setAttribute('aria-hidden', 'true');
+      window.setTimeout(function () {
+        if (loader.parentNode) loader.parentNode.removeChild(loader);
+      }, reduce ? 0 : 520);
+    }, wait);
+  })();
 
 })();
 </script>
