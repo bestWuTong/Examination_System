@@ -236,7 +236,11 @@ def parse_document(path, warnings):
         if not text:
             continue
 
-        if kind == "p" and SECTION_RE.match(text) and "题" in text and len(text) <= 40:
+        # 「一、名词解释」这类标题不带「题」字，不能只靠「题」判断章节
+        is_section = bool(SECTION_RE.match(text)) and len(text) <= 40 and (
+            "题" in text or "名词解释" in text
+        )
+        if kind == "p" and is_section:
             close_question()
             title = re.sub(r"[（(].*?[）)]\s*$", "", text)
             title = title.split("、", 1)[-1].strip()
