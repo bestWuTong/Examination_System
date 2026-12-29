@@ -241,9 +241,10 @@ def _omml_run(el):
             i = j
             continue
 
-        # 运算符 / 标点
+        # 运算符 / 标点；括号不参与纵向拉伸，否则会被整行公式里的 ∑/∏ 撑成巨型括号
         op = {"-": "\u2212"}.get(ch, ch)
-        out.append("<mo>%s</mo>" % xml_escape(op))
+        attr = ' stretchy="false"' if ch in "()[]{}" else ""
+        out.append("<mo%s>%s</mo>" % (attr, xml_escape(op)))
         i += 1
 
     return "".join(out)
@@ -288,8 +289,10 @@ def _omml_node(el):
             "<mrow>%s</mrow>" % "".join(_omml_node(c) for c in part if not _local(c.tag).endswith("Pr"))
             for part in el.findall(M_NS + "e")
         )
-        left = '<mo stretchy="true" fence="true" form="prefix">%s</mo>' % xml_escape(beg) if beg else ""
-        right = '<mo stretchy="true" fence="true" form="postfix">%s</mo>' % xml_escape(end) if end else ""
+        # 只有内部含分式/上下限这类高元素时才让括号拉伸；普通括号保持常规字号
+        stretch = "true" if any(t in inner for t in ("<mfrac>", "<munderover>", "<munder>")) else "false"
+        left = '<mo stretchy="%s" fence="true" form="prefix">%s</mo>' % (stretch, xml_escape(beg)) if beg else ""
+        right = '<mo stretchy="%s" fence="true" form="postfix">%s</mo>' % (stretch, xml_escape(end)) if end else ""
         return "<mrow>%s%s%s</mrow>" % (left, inner, right)
     if tag == "nary":
         pr = el.find(M_NS + "naryPr")
