@@ -241,9 +241,10 @@ def _omml_run(el):
             i = j
             continue
 
-        # 运算符 / 标点；括号不参与纵向拉伸，否则会被整行公式里的 ∑/∏ 撑成巨型括号
+        # 运算符 / 标点；括号与竖线不参与纵向拉伸，否则会被同行 ∑/∏ 或分式撑大，
+        # 且上下标内的同款符号与同行符号高度不一致（如 ‖w‖² 两侧竖线一长一短）。
         op = {"-": "\u2212"}.get(ch, ch)
-        attr = ' stretchy="false"' if ch in "()[]{}" else ""
+        attr = ' stretchy="false"' if ch in "()[]{}|‖" else ""
         out.append("<mo%s>%s</mo>" % (attr, xml_escape(op)))
         i += 1
 
