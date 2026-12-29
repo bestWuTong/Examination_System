@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+from xml.sax.saxutils import escape as xml_escape
 
 try:
     import docx
@@ -79,19 +80,292 @@ def section_of(title):
     return type_of(title)
 
 
+def _numbering_info(document):
+    """读取 numbering.xml：numId -> (numFmt, lvlText, start)。"""
+    info = {}
+    try:
+        numbering = document.part.numbering_part.element
+    except Exception:
+        return info
+    val_attr = W_NS + "val"
+    abstracts = {}
+    for an in numbering.findall(W_NS + "abstractNum"):
+        aid = an.get(W_NS + "abstractNumId")
+        lvl = an.find(W_NS + "lvl")
+        if aid is None or lvl is None:
+            continue
+        fmt = lvl.find(W_NS + "numFmt")
+        text = lvl.find(W_NS + "lvlText")
+        start = lvl.find(W_NS + "start")
+        start_val = start.get(val_attr) if start is not None else None
+        abstracts[aid] = (
+            fmt.get(val_attr) if fmt is not None else "decimal",
+            text.get(val_attr) if text is not None else "%1.",
+            int(start_val) if start_val and start_val.isdigit() else 1,
+        )
+    for num in numbering.findall(W_NS + "num"):
+        nid = num.get(W_NS + "numId")
+        ref = num.find(W_NS + "abstractNumId")
+        if nid is not None and ref is not None and ref.get(val_attr) in abstracts:
+            info[nid] = abstracts[ref.get(val_attr)]
+    return info
+
+
 def iter_blocks(document):
     """逐个产出正文块。indented 表示段落是否有左缩进（答案区里的编号行都缩进，
     题干顶格，用来区分「参考答案里的 1. 2. 编号」和真正的下一题题号）。"""
+    numbers = _numbering_info(document)
+    list_counters = {}
     for child in document.element.body.iterchildren():
         if child.tag.endswith("}p"):
             paragraph = Paragraph(child, document)
-            yield "p", paragraph.text, bool(paragraph.paragraph_format.left_indent)
+            text = rich_paragraph_text(child)
+            numpr = child.find(".//" + W_NS + "numPr")
+            if numpr is not None:
+                numid_el = numpr.find(W_NS + "numId")
+                ilvl_el = numpr.find(W_NS + "ilvl")
+                if numid_el is not None:
+                    nid = numid_el.get(W_NS + "val")
+                    lvl = ilvl_el.get(W_NS + "val") if ilvl_el is not None else "0"
+                    fmt, lvl_text, start = numbers.get(nid, ("decimal", "%1.", 1))
+                    key = (nid, lvl)
+                    value = list_counters.get(key, start - 1) + 1
+                    list_counters[key] = value
+                    if fmt == "bullet":
+                        prefix = "• "
+                    elif fmt == "decimal":
+                        prefix = lvl_text.replace("%1", str(value)) + " "
+                    else:
+                        prefix = ""
+                    text = prefix + text
+            yield "p", text, bool(paragraph.paragraph_format.left_indent)
         elif child.tag.endswith("}tbl"):
             table = Table(child, document)
             cells = []
             for row in table.rows:
                 cells.append("\t".join(c.text for c in row.cells))
             yield "code", "\n".join(cells), False
+
+
+M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+MATHML_OPEN = '<math xmlns="http://www.w3.org/1998/Math/MathML"'
+
+
+def _local(tag):
+    return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
+
+
+def _prop(parent, name, default=None):
+    """读取 OMML *Pr 下 <m:name m:val="..."/> 的值。"""
+    if parent is None:
+        return default
+    node = parent.find(M_NS + name)
+    if node is None:
+        return default
+    value = node.get(M_NS + "val")
+    return default if value is None else value
+
+
+def _cjk(ch):
+    return "\u2e80" <= ch <= "\u9fff" or "\uf900" <= ch <= "\ufaff"
+
+
+def _omml_run(el):
+    """把一段公式文字（m:r）按字符类型转成 MathML 原子，保留斜体/正体语义。"""
+    text = "".join(t.text or "" for t in el.findall(M_NS + "t"))
+    if not text:
+        return ""
+    rpr = el.find(M_NS + "rPr")
+    normal = rpr is not None and rpr.find(M_NS + "nor") is not None
+    sty = _prop(rpr, "sty", "")
+
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch.isspace():
+            j = i
+            while j < n and text[j].isspace():
+                j += 1
+            out.append('<mspace width="%gem"/>' % (0.25 * min(j - i, 4)))
+            i = j
+            continue
+
+        if _cjk(ch):
+            j = i
+            while j < n and _cjk(text[j]):
+                j += 1
+            out.append("<mtext>%s</mtext>" % xml_escape(text[i:j]))
+            i = j
+            continue
+
+        # 普通文字（m:nor）：整词保持正体，如 Ent、argmax、s.t.
+        if normal:
+            j = i
+            while j < n and not text[j].isspace() and not _cjk(text[j]):
+                j += 1
+            word = text[i:j]
+            if word.isalpha():
+                out.append('<mi mathvariant="normal">%s</mi>' % xml_escape(word))
+            else:
+                out.append("<mtext>%s</mtext>" % xml_escape(word))
+            i = j
+            continue
+
+        # 数字（含小数点，如 0.998）
+        if ch.isdigit():
+            j = i
+            while j < n and (text[j].isdigit() or (text[j] == "." and j + 1 < n and text[j + 1].isdigit())):
+                j += 1
+            variant = ' mathvariant="bold"' if sty == "b" else ""
+            out.append("<mn%s>%s</mn>" % (variant, xml_escape(text[i:j])))
+            i = j
+            continue
+
+        # 拉丁 / 希腊字母
+        if ch.isalpha() and ord(ch) < 0x2e80:
+            j = i
+            while j < n and text[j].isalpha() and ord(text[j]) < 0x2e80:
+                j += 1
+            word = text[i:j]
+            if sty == "p":
+                out.append('<mi mathvariant="normal">%s</mi>' % xml_escape(word))
+            elif sty in ("b", "bi"):
+                variant = "bold" if sty == "b" else "bold-italic"
+                out.append('<mi mathvariant="%s">%s</mi>' % (variant, xml_escape(word)))
+            else:
+                # 默认数学斜体：逐字母拆开，避免多字母被当成函数名排成正体
+                out.extend("<mi>%s</mi>" % xml_escape(c) for c in word)
+            i = j
+            continue
+
+        # 运算符 / 标点
+        op = {"-": "\u2212"}.get(ch, ch)
+        out.append("<mo>%s</mo>" % xml_escape(op))
+        i += 1
+
+    return "".join(out)
+
+
+def _omml_children(el, name=None):
+    if name is not None:
+        child = el.find(M_NS + name)
+        if child is None:
+            return ""
+        return "".join(_omml_node(c) for c in child if not _local(c.tag).endswith("Pr"))
+    return "".join(_omml_node(c) for c in el if not _local(c.tag).endswith("Pr"))
+
+
+def _omml_node(el):
+    """递归把 OMML 元素转成 MathML 片段（覆盖本题库用到的公式结构）。"""
+    tag = _local(el.tag)
+
+    if tag in ("oMath", "e", "num", "den", "sub", "sup", "lim", "fName"):
+        return _omml_children(el)
+    if tag == "r":
+        return _omml_run(el)
+
+    if tag == "f":
+        return "<mfrac><mrow>%s</mrow><mrow>%s</mrow></mfrac>" % (
+            _omml_children(el, "num"), _omml_children(el, "den"))
+    if tag == "sSup":
+        return "<msup><mrow>%s</mrow><mrow>%s</mrow></msup>" % (
+            _omml_children(el, "e"), _omml_children(el, "sup"))
+    if tag == "sSub":
+        return "<msub><mrow>%s</mrow><mrow>%s</mrow></msub>" % (
+            _omml_children(el, "e"), _omml_children(el, "sub"))
+    if tag == "sSubSup":
+        return "<msubsup><mrow>%s</mrow><mrow>%s</mrow><mrow>%s</mrow></msubsup>" % (
+            _omml_children(el, "e"), _omml_children(el, "sub"), _omml_children(el, "sup"))
+    if tag == "d":
+        pr = el.find(M_NS + "dPr")
+        beg = _prop(pr, "begChr", "(")
+        end = _prop(pr, "endChr", ")")
+        sep = _prop(pr, "sepChr", "|")
+        inner = ('<mo separator="true">%s</mo>' % xml_escape(sep)).join(
+            "<mrow>%s</mrow>" % "".join(_omml_node(c) for c in part if not _local(c.tag).endswith("Pr"))
+            for part in el.findall(M_NS + "e")
+        )
+        left = '<mo stretchy="true" fence="true" form="prefix">%s</mo>' % xml_escape(beg) if beg else ""
+        right = '<mo stretchy="true" fence="true" form="postfix">%s</mo>' % xml_escape(end) if end else ""
+        return "<mrow>%s%s%s</mrow>" % (left, inner, right)
+    if tag == "nary":
+        pr = el.find(M_NS + "naryPr")
+        op_chr = _prop(pr, "chr", "∫")
+        loc = _prop(pr, "limLoc", "undOvr")
+        sub_el = el.find(M_NS + "sub")
+        sup_el = el.find(M_NS + "sup")
+        sub_html = "".join(_omml_node(c) for c in sub_el if not _local(c.tag).endswith("Pr")) if sub_el is not None else ""
+        sup_html = "".join(_omml_node(c) for c in sup_el if not _local(c.tag).endswith("Pr")) if sup_el is not None else ""
+        op = '<mo largeop="true">%s</mo>' % xml_escape(op_chr)
+        under = loc == "undOvr"
+        if sub_html and sup_html:
+            wrap = "munderover" if under else "msubsup"
+            op = "<%s>%s<mrow>%s</mrow><mrow>%s</mrow></%s>" % (wrap, op, sub_html, sup_html, wrap)
+        elif sub_html:
+            wrap = "munder" if under else "msub"
+            op = "<%s>%s<mrow>%s</mrow></%s>" % (wrap, op, sub_html, wrap)
+        elif sup_html:
+            wrap = "mover" if under else "msup"
+            op = "<%s>%s<mrow>%s</mrow></%s>" % (wrap, op, sup_html, wrap)
+        return "<mrow>%s<mrow>%s</mrow></mrow>" % (op, _omml_children(el, "e"))
+    if tag == "limLow":
+        return "<munder><mrow>%s</mrow><mrow>%s</mrow></munder>" % (
+            _omml_children(el, "e"), _omml_children(el, "lim"))
+    if tag == "limUpp":
+        return "<mover><mrow>%s</mrow><mrow>%s</mrow></mover>" % (
+            _omml_children(el, "e"), _omml_children(el, "lim"))
+    if tag == "acc":
+        pr = el.find(M_NS + "accPr")
+        accent = _prop(pr, "chr", "\u02c6")
+        return '<mover accent="true"><mrow>%s</mrow><mo>%s</mo></mover>' % (
+            _omml_children(el, "e"), xml_escape(accent))
+
+    return "".join(_omml_node(c) for c in el if not _local(c.tag).endswith("Pr"))
+
+
+def omml_mathml(el, display):
+    body = _omml_children(el)
+    attr = ' display="block"' if display else ""
+    return "%s%s>%s</math>" % (MATHML_OPEN, attr, body)
+
+
+def rich_paragraph_text(p_el):
+    """按文档顺序拼出段落：普通文字 + 内联/独立公式（转成 MathML 字符串）。"""
+    parts = []
+
+    def walk(node):
+        for child in node:
+            tag = _local(child.tag)
+            if tag == "r":
+                for t in child.iter(W_NS + "t"):
+                    if t.text:
+                        parts.append(t.text)
+                for br in child.findall(W_NS + "br"):
+                    parts.append("\n")
+                for tab in child.findall(W_NS + "tab"):
+                    parts.append("\t")
+            elif tag == "oMathPara":
+                maths = child.findall(M_NS + "oMath")
+                if maths:
+                    parts.append("\n")
+                    for math in maths:
+                        parts.append(omml_mathml(math, True))
+                    parts.append("\n")
+            elif tag == "oMath":
+                parts.append(omml_mathml(child, False))
+            elif tag in ("pPr", "rPr", "bookmarkStart", "bookmarkEnd", "proofErr",
+                         "commentRangeStart", "commentRangeEnd"):
+                continue
+            elif tag == "tbl":
+                continue
+            else:
+                walk(child)
+
+    walk(p_el)
+    return "".join(parts)
 
 
 def clean(text):

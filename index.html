@@ -1428,6 +1428,24 @@ body.is-entering #syncEntry { animation: enterRiseLg .64s var(--ease-ios) .34s b
 .answer-body .tx + .tx { margin-top: 7px; }
 .answer-body strong { color: var(--label); font-weight: 600; }
 
+/* 公式（MathML，由 build_banks.py 从 Word 公式转换）。
+   注意：不要给 math 设 display:block，要保留它自带的 MathML 布局；
+   独立公式由 <math display="block"> 属性自行占一行。 */
+.math-block {
+  margin: 10px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  color: var(--label);
+}
+math {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math;
+  font-size: 1.06em;
+  line-height: 1.2;
+  color: inherit;
+}
+
 pre.code {
   margin: 12px 0;
   padding: 14px 16px;
@@ -3183,7 +3201,7 @@ pre.code code { font-family: inherit; white-space: pre; }
             bank: bank,
             subject: subject,
             index: index,
-            hay: [item.q, (item.o || []).join(' '), answer, item.e || ''].join('\n').toLowerCase()
+            hay: [item.q, (item.o || []).join(' '), answer, item.e || ''].map(stripMath).join('\n').toLowerCase()
           });
         });
       });
@@ -3747,10 +3765,25 @@ pre.code code { font-family: inherit; white-space: pre; }
   };
 
   /* ---------------- 文本渲染 ---------------- */
+  /* 公式以 MathML 形式内嵌在文本里（见 build_banks.py），渲染时整段保留不转义 */
+  var MATH_RE = /<math\b[\s\S]*?<\/math>/g;
+
+  function stripMath(text) {
+    return String(text == null ? '' : text).replace(MATH_RE, function (block) {
+      return block.replace(/<mspace\b[^>]*\/>/g, ' ').replace(/<[^>]+>/g, '');
+    });
+  }
+
   function inline(text) {
-    var html = esc(text);
-    html = html.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
-    html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    var parts = String(text == null ? '' : text).split(/(<math\b[\s\S]*?<\/math>)/g);
+    var html = '';
+    for (var i = 0; i < parts.length; i += 1) {
+      if (i % 2) { html += parts[i]; continue; }
+      var seg = esc(parts[i])
+        .replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      html += seg;
+    }
     return html.replace(/\n/g, '<br>');
   }
 
@@ -3807,8 +3840,57 @@ pre.code code { font-family: inherit; white-space: pre; }
 
   function blocks(text) {
     return text.split('\n').filter(function (line) { return line.trim(); })
-      .map(function (line) { return '<p class="tx">' + inline(line) + '</p>'; }).join('');
+      .map(function (line) {
+        var trimmed = line.trim();
+        if (/^<math\b[^>]*\bdisplay="block"[\s\S]*<\/math>$/.test(trimmed)) {
+          return '<div class="math-block">' + trimmed + '</div>';
+        }
+        return '<p class="tx">' + inline(line) + '</p>';
+      }).join('');
   }
+
+  /* 独立公式宽度自适应：窄屏时按比例缩小字号，尽量完整显示；缩到下限后仍超宽才横向滚动 */
+  function fitMathBlock(block) {
+    var width = block.clientWidth;
+    if (!width || block._fitW === width) return;
+    block._fitW = width;
+    var math = block.querySelector('math');
+    if (!math) return;
+    math.style.fontSize = '';
+    if (block.scrollWidth <= width + 1) return;
+
+    /* MathML 排版取整后会比按比例算出的略宽一点，迭代两三次即可贴边 */
+    for (var i = 0; i < 4; i += 1) {
+      var over = block.scrollWidth;
+      if (over <= width) break;
+      var cur = parseFloat(window.getComputedStyle(math).fontSize) || 16;
+      var next = cur * (width - 1) / over;
+      if (next < 9.5) next = 9.5;
+      if (next >= cur) break;
+      math.style.fontSize = next.toFixed(2) + 'px';
+    }
+  }
+
+  (function initMathFit() {
+    if (!window.ResizeObserver) return;
+    var ro = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) { fitMathBlock(entry.target); });
+    });
+    function watch(node) {
+      if (!node || node.nodeType !== 1) return;
+      if (node.classList && node.classList.contains('math-block')) ro.observe(node);
+      if (node.querySelectorAll) {
+        var list = node.querySelectorAll('.math-block');
+        for (var i = 0; i < list.length; i += 1) ro.observe(list[i]);
+      }
+    }
+    watch(document.body);
+    new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        for (var i = 0; i < m.addedNodes.length; i += 1) watch(m.addedNodes[i]);
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  })();
 
   function countBlanks(text) {
     var m = String(text || '').match(/_{2,}|＿{2,}/g);
@@ -4097,12 +4179,12 @@ pre.code code { font-family: inherit; white-space: pre; }
         if (entry.hay.indexOf(terms[i]) === -1) return;
       }
 
-      var stem = String(entry.item.q || '').toLowerCase();
+      var stem = stripMath(entry.item.q || '').toLowerCase();
       var stemHit = allIn(stem);
       var where = '';
       if (!stemHit) {
-        if (allIn((entry.item.o || []).join(' ').toLowerCase())) where = '选项';
-        else if (allIn(typeof entry.item.a === 'string' ? entry.item.a.toLowerCase() : '')) where = '答案';
+        if (allIn(stripMath((entry.item.o || []).join(' ')).toLowerCase())) where = '选项';
+        else if (allIn(stripMath(typeof entry.item.a === 'string' ? entry.item.a : '').toLowerCase())) where = '答案';
         else where = '解析';
       }
       hits.push({ entry: entry, stemHit: stemHit, where: where });
@@ -4132,7 +4214,7 @@ pre.code code { font-family: inherit; white-space: pre; }
         var answer = searchAnswer(entry);
         return '<button class="sr-row" data-i="' + qi + '">' +
           '<span class="sr-main">' +
-            '<span class="sr-text">' + esc(entry.item.q) + '</span>' +
+            '<span class="sr-text">' + esc(stripMath(entry.item.q)) + '</span>' +
             (answer.length
               ? '<span class="sr-answer"><i>答案</i><span class="sr-answers">' +
                   answer.map(function (line) { return '<b>' + esc(line) + '</b>'; }).join('') +
