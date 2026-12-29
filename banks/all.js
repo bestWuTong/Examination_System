@@ -1488,7 +1488,7 @@ ExamLibrary.add({
               q: "什么是线性可分支持向量机？写出支持向量机的基本型。",
               a: "线性可分支持向量机：在训练样本线性可分的假设下,通过在样本的特征空间中最大化间隔来求解最优划分超平面，从而构建具有泛化能力强的二分类模型。线性可分支持向量机是一种监督学习。\n支持向量机的基本型：\n<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><munder><mrow><mi mathvariant=\"normal\">min</mi></mrow><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></munder><mspace width=\"0.25em\"/><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy=\"false\">‖</mo><mi>w</mi><msup><mrow><mo stretchy=\"false\">‖</mo></mrow><mrow><mn>2</mn></mrow></msup></math>\n<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mtext>s.t.</mtext><mspace width=\"0.25em\"/><mspace width=\"0.25em\"/><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub><mrow><mo stretchy=\"false\" fence=\"true\" form=\"prefix\">(</mo><mrow><msup><mrow><mi>w</mi></mrow><mrow><mi>T</mi></mrow></msup><msub><mrow><mi>x</mi></mrow><mrow><mi>i</mi></mrow></msub><mo>+</mo><mi>b</mi></mrow><mo stretchy=\"false\" fence=\"true\" form=\"postfix\">)</mo></mrow><mo>≥</mo><mn>1</mn><mo>,</mo><mspace width=\"0.5em\"/><mspace width=\"0.25em\"/><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>m</mi></math>",
             },
-            { q: "简述 K 均值算法流程。", a: "算法流程（迭代优化）：\n初始化每个簇的均值向量\nrepeat\n1.（更新）簇划分\n2.计算每个簇的均值向量\nuntil 当前均值向量均未更新\n输出簇划分结果" },
+            { q: "简述 K 均值算法流程。", a: "算法流程（迭代优化）：\n初始化每个簇的均值向量\nrepeat\nㅤㅤ1.（更新）簇划分\nㅤㅤ2.计算每个簇的均值向量\nuntil 当前均值向量均未更新\n输出簇划分结果" },
           ]
         },
       ]
