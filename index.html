@@ -1446,6 +1446,22 @@ math {
   color: inherit;
 }
 
+/* 图片（由 build_banks.py 从 Word 导出到 images/，正文里以 ![](images/...) 引用） */
+.img-block { display: block; margin: 10px 0; text-align: center; }
+.rich-img {
+  display: block;
+  max-width: 100%;
+  max-height: min(400px, 60vh);
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 .5px var(--card-edge);
+}
+.tx .img-block:first-child, .q-text .img-block:first-child { margin-top: 0; }
+.tx .img-block:last-child, .q-text .img-block:last-child { margin-bottom: 0; }
+
 pre.code {
   margin: 12px 0;
   padding: 14px 16px;
@@ -3767,18 +3783,29 @@ pre.code code { font-family: inherit; white-space: pre; }
   /* ---------------- 文本渲染 ---------------- */
   /* 公式以 MathML 形式内嵌在文本里（见 build_banks.py），渲染时整段保留不转义 */
   var MATH_RE = /<math\b[\s\S]*?<\/math>/g;
+  /* 图片由 build_banks.py 导出到 images/，正文里以 ![](images/xxx.png) 标记 */
+  var IMG_RE = /!\[\]\((images\/[A-Za-z0-9._-]+)\)/g;
+  var RICH_TOKEN_RE = /(<math\b[\s\S]*?<\/math>|!\[\]\(images\/[A-Za-z0-9._-]+\))/g;
+
+  function imgHTML(src) {
+    return '<img class="rich-img" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">';
+  }
 
   function stripMath(text) {
-    return String(text == null ? '' : text).replace(MATH_RE, function (block) {
+    return String(text == null ? '' : text).replace(IMG_RE, '').replace(MATH_RE, function (block) {
       return block.replace(/<mspace\b[^>]*\/>/g, ' ').replace(/<[^>]+>/g, '');
     });
   }
 
   function inline(text) {
-    var parts = String(text == null ? '' : text).split(/(<math\b[\s\S]*?<\/math>)/g);
+    var parts = String(text == null ? '' : text).split(RICH_TOKEN_RE);
     var html = '';
     for (var i = 0; i < parts.length; i += 1) {
-      if (i % 2) { html += parts[i]; continue; }
+      if (i % 2) {
+        if (parts[i].charAt(0) === '<') html += parts[i];
+        else html += '<span class="img-block">' + imgHTML(parts[i].slice(4, -1)) + '</span>';
+        continue;
+      }
       var seg = esc(parts[i])
         .replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>')
         .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
@@ -3818,6 +3845,10 @@ pre.code code { font-family: inherit; white-space: pre; }
       return match;
     });
 
+    html = html.replace(/\n?!\[\]\((images\/[A-Za-z0-9._-]+)\)\n?/g, function (match, src) {
+      return '<div class="img-block">' + imgHTML(src) + '</div>';
+    });
+
     return html.replace(/\n/g, '<br>');
   }
 
@@ -3845,6 +3876,8 @@ pre.code code { font-family: inherit; white-space: pre; }
         if (/^<math\b[^>]*\bdisplay="block"[\s\S]*<\/math>$/.test(trimmed)) {
           return '<div class="math-block">' + trimmed + '</div>';
         }
+        var img = trimmed.match(/^!\[\]\((images\/[A-Za-z0-9._-]+)\)$/);
+        if (img) return '<div class="img-block">' + imgHTML(img[1]) + '</div>';
         return '<p class="tx">' + inline(line) + '</p>';
       }).join('');
   }

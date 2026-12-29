@@ -18,6 +18,7 @@
     short   简答题  { q, a: "参考答案（可用 ``` 包裹代码）" }
 """
 
+import hashlib
 import json
 import os
 import re
@@ -34,6 +35,8 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(os.path.dirname(ROOT), "原始题库")
 OUT_DIR = os.path.join(ROOT, "banks")
+IMG_DIR = os.path.join(ROOT, "images")
+IMG_EXT_RE = re.compile(r"^[a-z0-9]+-[0-9a-f]{10}\.(png|jpe?g|gif|webp|svg|bmp)$")
 
 SECTION_RE = re.compile(r"^\s*[一二三四五六七八九十]+\s*[、.．]\s*(.+?)\s*$")
 Q_RE = re.compile(r"^\s*(\d{1,3})\s*[、.．]\s*(.*)$")
@@ -111,7 +114,7 @@ def _numbering_info(document):
     return info
 
 
-def iter_blocks(document):
+def iter_blocks(document, image_sink=None):
     """逐个产出正文块。indented 表示段落是否有左缩进（答案区里的编号行都缩进，
     题干顶格，用来区分「参考答案里的 1. 2. 编号」和真正的下一题题号）。"""
     numbers = _numbering_info(document)
@@ -119,7 +122,7 @@ def iter_blocks(document):
     for child in document.element.body.iterchildren():
         if child.tag.endswith("}p"):
             paragraph = Paragraph(child, document)
-            text = rich_paragraph_text(child)
+            text = rich_paragraph_text(child, image_sink)
             numpr = child.find(".//" + W_NS + "numPr")
             if numpr is not None:
                 numid_el = numpr.find(W_NS + "numId")
@@ -149,11 +152,38 @@ def iter_blocks(document):
 
 M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+R_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 MATHML_OPEN = '<math xmlns="http://www.w3.org/1998/Math/MathML"'
 
 
 def _local(tag):
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
+
+
+def _drawing_rid(node):
+    """从 w:drawing / w:pict 里取图片的关系 id（DrawingML 的 a:blip 或 VML 的 v:imagedata）。"""
+    for el in node.iter():
+        tag = _local(el.tag)
+        if tag == "blip":
+            rid = el.get(R_NS + "embed") or el.get(R_NS + "link")
+            if rid:
+                return rid
+        elif tag == "imagedata":
+            rid = el.get(R_NS + "id")
+            if rid:
+                return rid
+    return None
+
+
+def _image_token(node, image_sink):
+    """图片节点转成正文里的图片标记，如 ![](images/ml-0123456789.png)。"""
+    if not image_sink:
+        return ""
+    rid = _drawing_rid(node)
+    if not rid:
+        return ""
+    src = image_sink(rid)
+    return "\n![](%s)\n" % src if src else ""
 
 
 def _prop(parent, name, default=None):
@@ -336,21 +366,25 @@ def omml_mathml(el, display):
     return "%s%s>%s</math>" % (MATHML_OPEN, attr, body)
 
 
-def rich_paragraph_text(p_el):
-    """按文档顺序拼出段落：普通文字 + 内联/独立公式（转成 MathML 字符串）。"""
+def rich_paragraph_text(p_el, image_sink=None):
+    """按文档顺序拼出段落：普通文字 + 内联/独立公式（MathML）+ 图片标记。"""
     parts = []
 
     def walk(node):
         for child in node:
             tag = _local(child.tag)
             if tag == "r":
-                for t in child.iter(W_NS + "t"):
-                    if t.text:
-                        parts.append(t.text)
-                for br in child.findall(W_NS + "br"):
-                    parts.append("\n")
-                for tab in child.findall(W_NS + "tab"):
-                    parts.append("\t")
+                for part in child:
+                    ptag = _local(part.tag)
+                    if ptag == "t":
+                        if part.text:
+                            parts.append(part.text)
+                    elif ptag == "br":
+                        parts.append("\n")
+                    elif ptag == "tab":
+                        parts.append("\t")
+                    elif ptag in ("drawing", "pict"):
+                        parts.append(_image_token(part, image_sink))
             elif tag == "oMathPara":
                 maths = child.findall(M_NS + "oMath")
                 if maths:
@@ -365,6 +399,8 @@ def rich_paragraph_text(p_el):
                 continue
             elif tag == "tbl":
                 continue
+            elif tag in ("drawing", "pict"):
+                parts.append(_image_token(child, image_sink))
             else:
                 walk(child)
 
@@ -488,8 +524,39 @@ def finalize(group, raw, warnings, where):
     return item
 
 
-def parse_document(path, warnings):
+def save_image_part(document, rid, prefix, image_dir, used, warnings):
+    """把 docx 里的图片导出到网站 images/ 目录，返回页面可用的相对路径。"""
+    part = document.part.related_parts.get(rid)
+    if part is None:
+        warnings.append(f"图片关系 {rid} 找不到对应文件，已跳过")
+        return None
+    blob = part.blob
+    ext = os.path.splitext(str(part.partname))[1].lower()
+    if ext in (".emf", ".wmf", ".tif", ".tiff"):
+        warnings.append(f"图片 {part.partname} 为 {ext} 格式，浏览器无法显示，建议在 Word 中另存为 PNG/JPEG")
+        return None
+    if ext not in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp"):
+        ext = ".png"
+    name = "%s-%s%s" % (prefix, hashlib.sha1(blob).hexdigest()[:10], ext)
+    os.makedirs(image_dir, exist_ok=True)
+    target = os.path.join(image_dir, name)
+    if not os.path.exists(target) or open(target, "rb").read() != blob:
+        with open(target, "wb") as handle:
+            handle.write(blob)
+    used.add(name)
+    return "images/" + name
+
+
+def parse_document(path, warnings, image_dir=None, image_prefix="img", used_images=None):
     document = docx.Document(path)
+    if image_dir is None:
+        image_dir = IMG_DIR
+    if used_images is None:
+        used_images = set()
+
+    def image_sink(rid):
+        return save_image_part(document, rid, image_prefix, image_dir, used_images, warnings)
+
     groups = []
     group = None
     raw = None
@@ -506,7 +573,7 @@ def parse_document(path, warnings):
                 group["items"].append(item)
         raw = None
 
-    for kind, text, indented in iter_blocks(document):
+    for kind, text, indented in iter_blocks(document, image_sink):
         if kind == "code":
             text = keep_code(text)
         else:
@@ -683,15 +750,18 @@ def merge_groups(groups, warnings, source):
     return merged
 
 
-def build_subject(subject_dir):
+def build_subject(subject_dir, used_images=None):
     name = os.path.basename(subject_dir)
     warnings = []
     parsed = []
     files = sorted(f for f in os.listdir(subject_dir) if f.lower().endswith(".docx") and not f.startswith("~$"))
     key = subject_key(name)
+    if used_images is None:
+        used_images = set()
 
     for filename in files:
-        groups = parse_document(os.path.join(subject_dir, filename), warnings)
+        groups = parse_document(os.path.join(subject_dir, filename), warnings,
+                                image_dir=IMG_DIR, image_prefix=key, used_images=used_images)
         if groups:
             parsed.extend(groups)
 
@@ -775,9 +845,10 @@ def main():
     report = []
     total_all = 0
     bank_all = 0
+    used_images = set()
 
     for subject in subjects:
-        key, name, banks, subject_warnings = build_subject(os.path.join(SRC_DIR, subject))
+        key, name, banks, subject_warnings = build_subject(os.path.join(SRC_DIR, subject), used_images)
         warnings.extend(subject_warnings)
         if not banks:
             warnings.append(f"{subject}: 未解析出任何题目")
@@ -805,10 +876,23 @@ def main():
     with open(target, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(header + blocks))
 
+    # 清理 images/ 里已不再被题库引用的旧图片（只删本脚本生成的文件，其余文件不动）
+    removed = []
+    if os.path.isdir(IMG_DIR):
+        for fname in sorted(os.listdir(IMG_DIR)):
+            if fname in used_images or not IMG_EXT_RE.match(fname):
+                continue
+            os.remove(os.path.join(IMG_DIR, fname))
+            removed.append(fname)
+
     for name, banks, total in report:
         detail = "、".join(f"{b['title']} {sum(len(g['items']) for g in b['groups'])}题" for b in banks)
         print(f"[OK] {name}  ({detail}，共 {total} 题)")
     print(f"\n生成 banks/all.js：{total_all} 题")
+    if used_images:
+        print(f"同步图片：images/ 共 {len(used_images)} 张")
+    for fname in removed:
+        print("  已移除未引用的旧图片:", fname)
 
     if warnings:
         print("\n[提示]")
